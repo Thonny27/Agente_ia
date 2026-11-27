@@ -673,10 +673,6 @@ def submit():
         print(f"[ERROR] API Web: {e}")
         return jsonify({"error": str(e)}), 500
 
-    except Exception as e:
-        print(f"[ERROR] API Web: {e}")
-        return jsonify({"error": str(e)}), 500
-
 if __name__ == '__main__':
     print("🚀 Iniciando Servidor Web Bentobox en http://localhost:5000")
     app.run(host='0.0.0.0', port=5000, debug=True)
