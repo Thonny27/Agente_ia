@@ -12,14 +12,17 @@ const client = new Client({
     authStrategy: new LocalAuth(),
     puppeteer: {
         headless: true, // Se ejecuta en segundo plano
+        protocolTimeout: 0, // Evita Page.navigate timed out
         args: [
             '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-accelerated-2d-canvas',
-            '--disable-gpu'
+            '--disable-setuid-sandbox'
         ]
     }
+});
+
+// Indicador de carga de WhatsApp
+client.on('loading_screen', (percent, message) => {
+    console.log(`⏳ Cargando WhatsApp Web: ${percent}% (${message})`);
 });
 
 // Cuando genera el código QR, lo muestra en la terminal
