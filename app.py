@@ -1,6 +1,9 @@
 import os
 import shutil
 import re
+import json
+import time
+import threading
 import requests
 from flask import Flask, request, jsonify, send_from_directory, session, redirect, send_file
 import pandas as pd
@@ -15,8 +18,18 @@ app.secret_key = 'super_secret_bento_key_2026'
 
 CLIENTES_EXCEL = "cumpleanos.xlsx"
 
+# Factor de conversión de puntos (1.0 = 1 punto por cada S/. 1.00)
+FACTOR_PUNTOS_POR_SOL = float(os.getenv("FACTOR_PUNTOS_POR_SOL", "1.0"))
+
 os.makedirs(CARPETA_BOLETAS, exist_ok=True)
 os.makedirs(CARPETA_PROCESADAS, exist_ok=True)
+
+def parse_monto_total(total_val):
+    if pd.isna(total_val) or total_val is None:
+        return 0.0
+    s = str(total_val).replace('S/', '').replace('S/.', '').replace('$', '').replace(',', '').strip()
+    match = re.search(r'(\d+(?:\.\d+)?)', s)
+    return float(match.group(1)) if match else 0.0
 
 def generar_detalle_items(df):
     if df.empty or 'Items comprados' not in df.columns:
@@ -72,6 +85,117 @@ def autoajustar_columnas(writer):
             max_len = max(len(str(cell.value or '')) for cell in col)
             col_letter = col[0].column_letter
             ws.column_dimensions[col_letter].width = min(max(max_len + 3, 12), 55)
+
+def obtener_metricas_clientes(df):
+    if df.empty or 'DNI / CE' not in df.columns:
+        return []
+
+    clientes_dict = {}
+    hoy = datetime.now()
+
+    for _, row in df.iterrows():
+        dni = str(row.get('DNI / CE', '')).strip()
+        if not dni or dni.lower() in ['nan', 'none', '']:
+            continue
+
+        monto = parse_monto_total(row.get('Total compra', 0))
+        pts = row.get('Puntos Ganados')
+        if pd.isna(pts) or pts is None or pts == '':
+            pts = int(round(monto * FACTOR_PUNTOS_POR_SOL))
+        else:
+            try:
+                pts = int(round(float(pts)))
+            except:
+                pts = int(round(monto * FACTOR_PUNTOS_POR_SOL))
+
+        fecha_str = str(row.get('Fecha de emisión', '')).strip()
+        fecha_obj = None
+        for fmt in ('%d/%m/%Y', '%d-%m-%Y', '%Y-%m-%d', '%d/%m/%y'):
+            try:
+                fecha_obj = datetime.strptime(fecha_str, fmt)
+                break
+            except:
+                pass
+
+        if dni not in clientes_dict:
+            clientes_dict[dni] = {
+                'dni': dni,
+                'nombres': str(row.get('Nombres', '')).strip(),
+                'apellidos': str(row.get('Apellidos', '')).strip(),
+                'nombre_completo': f"{row.get('Nombres', '')} {row.get('Apellidos', '')}".strip() or 'Cliente',
+                'celular': str(row.get('Celular / WhatsApp', '')).strip(),
+                'correo': str(row.get('Correo Electrónico', '')).strip(),
+                'cumpleanos': str(row.get('Fecha de nacimiento', '')).strip(),
+                'comercio': str(row.get('Identificador de comercio', '')).strip(),
+                'total_compras': 0,
+                'total_gastado': 0.0,
+                'puntos_totales': 0,
+                'items_list': [],
+                'fechas': [],
+                'ultima_fecha_obj': None
+            }
+
+        c = clientes_dict[dni]
+        c['total_compras'] += 1
+        c['total_gastado'] += monto
+        c['puntos_totales'] += pts
+
+        raw_items = str(row.get('Items comprados', '')).strip()
+        if raw_items and raw_items.lower() not in ['nan', 'ninguno', 'none']:
+            for it in raw_items.split(','):
+                it_clean = it.strip()
+                if it_clean:
+                    dish = re.sub(r'^\d+\s*[xX]\s*', '', it_clean)
+                    dish = re.sub(r'\s*-\s*(?:S/?\.?\s*)?[\d\.,]+$', '', dish).strip()
+                    c['items_list'].append(dish or it_clean)
+
+        if fecha_obj:
+            c['fechas'].append(fecha_obj)
+            if c['ultima_fecha_obj'] is None or fecha_obj > c['ultima_fecha_obj']:
+                c['ultima_fecha_obj'] = fecha_obj
+
+    resultado = []
+    for dni, c in clientes_dict.items():
+        plato_fav = 'Variado'
+        if c['items_list']:
+            from collections import Counter
+            plato_fav = Counter(c['items_list']).most_common(1)[0][0]
+
+        dias_inactivo = 0
+        ultima_visita_str = 'Reciente'
+        if c['ultima_fecha_obj']:
+            dias_inactivo = max(0, (hoy - c['ultima_fecha_obj']).days)
+            ultima_visita_str = c['ultima_fecha_obj'].strftime('%d/%m/%Y')
+
+        resultado.append({
+            'dni': c['dni'],
+            'nombres': c['nombres'],
+            'apellidos': c['apellidos'],
+            'cliente': c['nombre_completo'],
+            'celular': c['celular'],
+            'correo': c['correo'],
+            'cumpleanos': c['cumpleanos'],
+            'comercio': c['comercio'],
+            'total_compras': c['total_compras'],
+            'total_gastado': round(c['total_gastado'], 2),
+            'puntos': c['puntos_totales'],
+            'plato_favorito': plato_fav,
+            'ultima_visita': ultima_visita_str,
+            'dias_inactivo': dias_inactivo
+        })
+
+    return resultado
+
+# Estado en memoria para envíos de campaña masiva
+campana_estado = {
+    "activa": False,
+    "total": 0,
+    "enviados": 0,
+    "errores": 0,
+    "progreso": 0,
+    "detalles": [],
+    "mensaje_actual": "Inactivo"
+}
 
 # Usuarios multi-empresa. El key es el usuario y el value es la contraseña.
 # El 'username' se usará para buscar dentro del "Identificador de comercio" de la boleta.
@@ -129,6 +253,233 @@ def api_boletas():
     data.reverse() # Invertir para que los más nuevos salgan primero
     return jsonify(data)
 
+@app.route('/api/clientes')
+def api_clientes():
+    if not session.get('logged_in'):
+        return jsonify({"error": "No autorizado"}), 401
+        
+    df = inicializar_excel()
+    username = session.get('username', '')
+    if username != 'admin' and not df.empty and 'Identificador de comercio' in df.columns:
+        df = df[df['Identificador de comercio'].str.contains(username, case=False, na=False)]
+        
+    clientes = obtener_metricas_clientes(df)
+    return jsonify(clientes)
+
+@app.route('/api/reportes_ia', methods=['POST'])
+def api_reportes_ia():
+    if not session.get('logged_in'):
+        return jsonify({"error": "No autorizado"}), 401
+
+    data_req = request.get_json(silent=True) or {}
+    filtro_rapido = str(data_req.get('filtro_rapido', '')).strip()
+    prompt_usuario = str(data_req.get('prompt', '')).strip()
+
+    df = inicializar_excel()
+    username = session.get('username', '')
+    if username != 'admin' and not df.empty and 'Identificador de comercio' in df.columns:
+        df = df[df['Identificador de comercio'].str.contains(username, case=False, na=False)]
+
+    clientes = obtener_metricas_clientes(df)
+    if not clientes:
+        return jsonify({"success": True, "criterio": "No hay clientes registrados en el sistema", "clientes": [], "total": 0})
+
+    criterio = "Lista general de clientes"
+    filtrados = clientes
+
+    # 1. Filtros predefinidos de 1 clic
+    if filtro_rapido == 'top_10_mes':
+        filtrados = sorted(clientes, key=lambda x: x['total_gastado'], reverse=True)[:10]
+        criterio = "Top 10 clientes con mayor consumo acumulado"
+    elif filtro_rapido == 'vip':
+        filtrados = [c for c in clientes if c['total_compras'] >= 3]
+        filtrados = sorted(filtrados, key=lambda x: x['total_compras'], reverse=True)
+        criterio = "Clientes VIP (3 o más compras registradas)"
+    elif filtro_rapido == 'inactivos':
+        filtrados = [c for c in clientes if c['dias_inactivo'] >= 20]
+        filtrados = sorted(filtrados, key=lambda x: x['dias_inactivo'], reverse=True)
+        criterio = "Clientes inactivos (más de 20 días sin registrar visitas)"
+    elif filtro_rapido == 'mayor_consumo':
+        filtrados = [c for c in clientes if c['total_gastado'] >= 100]
+        filtrados = sorted(filtrados, key=lambda x: x['total_gastado'], reverse=True)
+        criterio = "Clientes con consumo acumulado mayor o igual a S/. 100.00"
+    elif filtro_rapido == 'mas_puntos':
+        filtrados = sorted(clientes, key=lambda x: x['puntos'], reverse=True)
+        criterio = "Clientes ordenados por mayor cantidad de puntos acumulados"
+    elif filtro_rapido == 'todos':
+        filtrados = clientes
+        criterio = f"Todos los clientes ({len(clientes)} en total)"
+    elif prompt_usuario:
+        # 2. Segmentación con IA (Gemini)
+        try:
+            import google.generativeai as genai
+            prompt_resumen = []
+            for c in clientes:
+                prompt_resumen.append({
+                    "dni": c['dni'],
+                    "nombre": c['cliente'],
+                    "total_gastado": c['total_gastado'],
+                    "compras": c['total_compras'],
+                    "puntos": c['puntos'],
+                    "plato_favorito": c['plato_favorito'],
+                    "dias_inactivo": c['dias_inactivo'],
+                    "ultima_visita": c['ultima_visita']
+                })
+
+            gemini_prompt = f"""
+Eres un asistente experto de CRM y marketing para el restaurante BentoBox.
+Tienes la siguiente lista de clientes en formato JSON:
+{json.dumps(prompt_resumen, ensure_ascii=False)}
+
+Petición del usuario: "{prompt_usuario}"
+
+Instrucciones:
+1. Analiza la petición del usuario (ejemplo: "top 10 que más consumieron", "clientes con más puntos", "clientes inactivos", "los que prefieren makis", "clientes frecuentes").
+2. Selecciona los DNIs de los clientes que cumplen el criterio solicitado, ordenados según la prioridad de la consulta.
+3. Responde ÚNICAMENTE un objeto JSON válido con este formato exacto:
+{{
+  "criterio": "Breve descripción en español de qué clientes se seleccionaron y por qué",
+  "dnis_seleccionados": ["DNI1", "DNI2"]
+}}
+No incluyas explicaciones ni texto fuera del bloque JSON.
+"""
+            model_ia = genai.GenerativeModel('gemini-3.8-flash')
+            resp = model_ia.generate_content(gemini_prompt)
+            resp_text = resp.text.strip()
+            resp_text = re.sub(r'^```json\s*', '', resp_text, flags=re.IGNORECASE)
+            resp_text = re.sub(r'^```\s*', '', resp_text)
+            resp_text = re.sub(r'\s*```$', '', resp_text)
+
+            parsed = json.loads(resp_text)
+            criterio = parsed.get("criterio", f"Resultados para: '{prompt_usuario}'")
+            dnis = [str(d).strip() for d in parsed.get("dnis_seleccionados", [])]
+
+            if dnis:
+                dnis_set = set(dnis)
+                clientes_by_dni = {c['dni']: c for c in clientes}
+                filtrados = [clientes_by_dni[d] for d in dnis if d in clientes_by_dni]
+                for c in clientes:
+                    if c['dni'] in dnis_set and c not in filtrados:
+                        filtrados.append(c)
+            else:
+                criterio = f"No se encontraron clientes que coincidan exactamente con: '{prompt_usuario}'"
+                filtrados = []
+        except Exception as e:
+            print(f"[ERROR Gemini Segmentación]: {e}")
+            query_lower = prompt_usuario.lower()
+            if "top" in query_lower or "más" in query_lower or "mayor" in query_lower:
+                filtrados = sorted(clientes, key=lambda x: x['total_gastado'], reverse=True)[:10]
+                criterio = f"Top clientes con mayor consumo (Filtro asistido para: '{prompt_usuario}')"
+            else:
+                filtrados = [c for c in clientes if query_lower in c['cliente'].lower() or query_lower in c['plato_favorito'].lower()]
+                criterio = f"Coincidencias encontradas para: '{prompt_usuario}'"
+
+    return jsonify({
+        "success": True,
+        "criterio": criterio,
+        "total": len(filtrados),
+        "clientes": filtrados
+    })
+
+def ejecutar_campana_hilo(destinatarios, mensaje_template):
+    global campana_estado
+    campana_estado["activa"] = True
+    campana_estado["total"] = len(destinatarios)
+    campana_estado["enviados"] = 0
+    campana_estado["errores"] = 0
+    campana_estado["progreso"] = 0
+    campana_estado["detalles"] = []
+
+    for i, dest in enumerate(destinatarios):
+        nombre = dest.get("nombres") or dest.get("cliente") or "Cliente"
+        primer_nombre = nombre.split()[0].title()
+        puntos = dest.get("puntos", 0)
+        compras = dest.get("total_compras", 1)
+        plato = dest.get("plato_favorito", "tu plato favorito")
+        tel = str(dest.get("celular", "")).strip()
+
+        # Reemplazo dinámico de variables
+        texto = mensaje_template
+        texto = texto.replace("{nombre}", primer_nombre)
+        texto = texto.replace("{puntos}", str(puntos))
+        texto = texto.replace("{compras}", str(compras))
+        texto = texto.replace("{plato_favorito}", str(plato))
+
+        campana_estado["mensaje_actual"] = f"Enviando a {primer_nombre} ({i+1}/{len(destinatarios)})..."
+
+        num_wsp = "".join(c for c in tel if c.isdigit() or c == "+")
+        if not num_wsp.startswith("+"):
+            if len(num_wsp) == 9:
+                num_wsp = "+51" + num_wsp
+            else:
+                num_wsp = "+" + num_wsp
+
+        enviado = False
+        error_msg = ""
+        try:
+            resp = requests.post("http://localhost:3000/send", json={"numero": num_wsp, "mensaje": texto}, timeout=10)
+            if resp.status_code == 200 and resp.json().get("success"):
+                enviado = True
+            else:
+                error_msg = resp.text
+        except Exception as e:
+            error_msg = str(e)
+
+        if enviado:
+            campana_estado["enviados"] += 1
+            campana_estado["detalles"].append({
+                "nombre": primer_nombre,
+                "telefono": num_wsp,
+                "estado": "Enviado ✅",
+                "hora": datetime.now().strftime("%H:%M:%S")
+            })
+        else:
+            campana_estado["errores"] += 1
+            campana_estado["detalles"].append({
+                "nombre": primer_nombre,
+                "telefono": num_wsp,
+                "estado": f"Error ❌ ({error_msg[:30]})",
+                "hora": datetime.now().strftime("%H:%M:%S")
+            })
+
+        campana_estado["progreso"] = int(round(((i + 1) / len(destinatarios)) * 100))
+
+        # Pausa humana antispam entre 3 y 4.5 segundos si no es el último
+        if i < len(destinatarios) - 1:
+            time.sleep(3.5)
+
+    campana_estado["mensaje_actual"] = "Campaña completada"
+    campana_estado["activa"] = False
+
+@app.route('/api/enviar_campana', methods=['POST'])
+def api_enviar_campana():
+    if not session.get('logged_in'):
+        return jsonify({"error": "No autorizado"}), 401
+
+    if campana_estado["activa"]:
+        return jsonify({"error": "Ya hay una campaña de envíos en progreso. Espera a que termine."}), 400
+
+    data = request.get_json(silent=True) or {}
+    destinatarios = data.get("destinatarios", [])
+    mensaje_template = data.get("mensaje_template", "").strip()
+
+    if not destinatarios:
+        return jsonify({"error": "No has seleccionado ningún destinatario."}), 400
+    if not mensaje_template:
+        return jsonify({"error": "El mensaje no puede estar vacío."}), 400
+
+    hilo = threading.Thread(target=ejecutar_campana_hilo, args=(destinatarios, mensaje_template))
+    hilo.daemon = True
+    hilo.start()
+
+    return jsonify({"success": True, "message": "Campaña iniciada con éxito."})
+
+@app.route('/api/campana_status', methods=['GET'])
+def api_campana_status():
+    if not session.get('logged_in'):
+        return jsonify({"error": "No autorizado"}), 401
+    return jsonify(campana_estado)
+
 @app.route('/api/exportar')
 def exportar_boletas():
     if not session.get('logged_in'):
@@ -153,6 +504,8 @@ def exportar_boletas():
         Apellidos=('Apellidos', 'first'),
         Celular=('Celular / WhatsApp', 'first'),
         Total_Compras=('DNI / CE', 'count'),
+        Total_Gastado=('Total compra', lambda x: sum(parse_monto_total(i) for i in x)),
+        Puntos_Totales=('Puntos Ganados', lambda x: sum(int(round(float(i or 0))) for i in x) if 'Puntos Ganados' in df.columns else 0),
         Producto_Mas_Pedido=('Items comprados', lambda x: x.mode()[0] if not x.mode().empty else "Ninguno")
     ).reset_index()
 
@@ -188,7 +541,7 @@ def submit():
             else:
                 fecha_corta = cumpleanos
 
-        # Asegurar que las carpetas existan (por si el usuario las borró manualmente)
+        # Asegurar que las carpetas existan
         os.makedirs(CARPETA_BOLETAS, exist_ok=True)
         os.makedirs(CARPETA_PROCESADAS, exist_ok=True)
 
@@ -210,9 +563,17 @@ def submit():
                 return jsonify({"error": "Esta boleta ya fue registrada anteriormente."}), 400
 
         compras_previas = 0
+        puntos_previos = 0
         if "DNI / CE" in df_boletas.columns:
-            compras_previas = df_boletas[df_boletas["DNI / CE"] == dni].shape[0]
+            dni_prev = df_boletas[df_boletas["DNI / CE"] == dni]
+            compras_previas = dni_prev.shape[0]
+            if "Puntos Ganados" in dni_prev.columns:
+                puntos_previos = int(pd.to_numeric(dni_prev["Puntos Ganados"], errors='coerce').fillna(0).sum())
         num_compra = compras_previas + 1
+
+        monto_compra_num = parse_monto_total(total)
+        puntos_ganados = int(round(monto_compra_num * FACTOR_PUNTOS_POR_SOL))
+        puntos_totales = puntos_previos + puntos_ganados
 
         estado_satisfaccion = request.form.get('estado_satisfaccion', 'Excelente (100%)')
         q1 = request.form.get('encuesta_q1', '5')
@@ -242,7 +603,8 @@ def submit():
             "Encuesta_Q2": q2,
             "Encuesta_Q3": q3,
             "Encuesta_Q4": q4,
-            "Encuesta_Q5": q5
+            "Encuesta_Q5": q5,
+            "Puntos Ganados": puntos_ganados
         }])
         
         df_boletas = pd.concat([df_boletas, nuevo_registro], ignore_index=True)
@@ -253,6 +615,8 @@ def submit():
             Apellidos=('Apellidos', 'first'),
             Celular=('Celular / WhatsApp', 'first'),
             Total_Compras=('DNI / CE', 'count'),
+            Total_Gastado=('Total compra', lambda x: sum(parse_monto_total(i) for i in x)),
+            Puntos_Totales=('Puntos Ganados', lambda x: sum(int(round(float(i or 0))) for i in x)),
             Producto_Mas_Pedido=('Items comprados', lambda x: x.mode()[0] if not x.mode().empty else "Ninguno")
         ).reset_index()
 
@@ -263,22 +627,29 @@ def submit():
             df_usuarios.to_excel(writer, sheet_name='Resumen_Usuarios', index=False)
             autoajustar_columnas(writer)
 
-        # Lógica de mensajes WSP según número de compra
-        mensaje_wsp = ""
+        # Mensaje informativo enriquecido con Puntos Reales Acumulados
+        linea_recompensa = ""
         if num_compra == 1:
-            mensaje_wsp = f"¡Hola {nombres}! Gracias por tu primera compra. Como agradecimiento, tienes un descuento del 20% en tu próximo pedido. ¡Solo es canjeable si nos pides por este medio (WhatsApp)!"
+            linea_recompensa = "\n🎁 *Beneficio de bienvenida:* Tienes un 20% de descuento en tu próximo pedido por WhatsApp."
         elif num_compra == 2:
-            mensaje_wsp = f"¡Hola {nombres}! Queremos agradecerte por tu segunda compra. ¡Valoramos mucho tu preferencia y confianza en nosotros!"
+            linea_recompensa = "\n✨ ¡Gracias por tu segunda compra! Tu preferencia nos impulsa a seguir mejorando."
         elif num_compra == 5:
-            mensaje_wsp = f"¡Hola {nombres}! ¡Has alcanzado tu 5ta compra! Como recompensa, te regalamos una nueva promoción especial. ¡Escríbenos por aquí para canjearla!"
+            linea_recompensa = "\n🎉 ¡Alcanzaste tu 5ta compra! Tienes una promoción especial para canjear por aquí."
+
+        mensaje_wsp = (
+            f"¡Hola {nombres}! 🍱 Tu boleta ha sido validada con éxito.\n\n"
+            f"🧾 *Monto registrado:* S/. {monto_compra_num:.2f}\n"
+            f"⭐ *Puntos ganados en esta compra:* +{puntos_ganados} pts\n"
+            f"🏆 *Saldo total acumulado:* {puntos_totales} puntos\n"
+            f"{linea_recompensa}\n"
+            f"¡Sigue acumulando puntos para canjear platos y descuentos exclusivos en BentoBox!"
+        )
 
         if mensaje_wsp and telefono:
             num_wsp = str(telefono).strip()
-            # Quitar posibles espacios u otros caracteres, dejando solo números y el +
             num_wsp = "".join(c for c in num_wsp if c.isdigit() or c == "+")
             
             if not num_wsp.startswith("+"):
-                # Si el número tiene 9 dígitos (formato estándar de Perú) le agregamos el código +51
                 if len(num_wsp) == 9:
                     num_wsp = "+51" + num_wsp
                 else:
@@ -291,7 +662,16 @@ def submit():
         # Mover a procesadas
         shutil.move(ruta_boleta, os.path.join(CARPETA_PROCESADAS, filename))
 
-        return jsonify({"success": True, "message": "Promoción activada."})
+        return jsonify({
+            "success": True, 
+            "message": f"Promoción activada. ¡Has acumulado {puntos_ganados} puntos!",
+            "puntos_ganados": puntos_ganados,
+            "puntos_totales": puntos_totales
+        })
+
+    except Exception as e:
+        print(f"[ERROR] API Web: {e}")
+        return jsonify({"error": str(e)}), 500
 
     except Exception as e:
         print(f"[ERROR] API Web: {e}")

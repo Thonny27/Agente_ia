@@ -16,7 +16,7 @@ if not GEMINI_API_KEY or GEMINI_API_KEY == "tu_clave_de_gemini_api":
 genai.configure(api_key=GEMINI_API_KEY)
 
 # Configurar el modelo Vision
-model = genai.GenerativeModel('gemini-3.6-flash')
+model = genai.GenerativeModel('gemini-3.8-flash')
 
 # Carpetas
 CARPETA_BOLETAS = "boletas"
@@ -32,13 +32,30 @@ def inicializar_excel():
         "Correo Electrónico", "Fecha de nacimiento", "Archivo Boleta",
         "Identificador de comercio", "Fecha de emisión", "Tipo de servicio", 
         "Observaciones", "Código identificador de boleta", "Items comprados", 
-        "Total compra", "Total IGV"
+        "Total compra", "Total IGV", "Satisfacción Servicio",
+        "Encuesta_Q1", "Encuesta_Q2", "Encuesta_Q3", "Encuesta_Q4", "Encuesta_Q5",
+        "Puntos Ganados"
     ]
     if not os.path.exists(ARCHIVO_EXCEL):
         df = pd.DataFrame(columns=columnas)
         df.to_excel(ARCHIVO_EXCEL, index=False)
         return df
-    return pd.read_excel(ARCHIVO_EXCEL)
+    
+    df = pd.read_excel(ARCHIVO_EXCEL, sheet_name='Boletas' if 'Boletas' in pd.ExcelFile(ARCHIVO_EXCEL).sheet_names else 0)
+    
+    # Retrocompatibilidad: Si falta Puntos Ganados, calcular a partir de Total compra
+    if "Puntos Ganados" not in df.columns:
+        def calc_pts(x):
+            try:
+                import re
+                s = str(x).replace('S/', '').replace('S/.', '').replace('$', '').replace(',', '').strip()
+                m = re.search(r'(\d+(?:\.\d+)?)', s)
+                return int(round(float(m.group(1)))) if m else 0
+            except:
+                return 0
+        df["Puntos Ganados"] = df["Total compra"].apply(calc_pts) if "Total compra" in df.columns else 0
+        
+    return df
 
 def procesar_imagen_con_ia(ruta_imagen):
     try:
