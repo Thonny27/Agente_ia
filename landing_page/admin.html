@@ -512,11 +512,11 @@
             </button>
             <button class="sidebar-btn" id="btn-campanas" onclick="switchSection('campanas')">
                 <span class="btn-icon">🤖</span>
-                <span>CAMPAÑAS IA</span>
+                <span>REPORTES CON IA</span>
             </button>
             <button class="sidebar-btn" id="btn-reportes" onclick="switchSection('reportes')">
                 <span class="btn-icon">📊</span>
-                <span>REPORTES</span>
+                <span>ENCUESTAS & MÉTRICAS</span>
             </button>
         </aside>
 
@@ -596,6 +596,18 @@
 
             <!-- 3. VISTA REPORTES (Referencia) -->
             <div id="section-reportes" class="section-pane" style="display: none;">
+                <div style="background: linear-gradient(135deg, rgba(230, 57, 70, 0.15), rgba(212, 175, 55, 0.15)); border: 1px solid var(--gold); border-radius: 12px; padding: 18px 24px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h3 style="color: var(--gold); margin: 0 0 6px 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                            <span>🤖</span> Módulo de Reportes con IA & Segmentación
+                        </h3>
+                        <p style="margin: 0; color: #ccc; font-size: 0.9rem;">Consulta con lenguaje natural ("los 10 clientes que más consumieron...") y arma listas de destinatarios para WhatsApp.</p>
+                    </div>
+                    <button onclick="switchSection('campanas')" style="background: var(--gold); color: #111; border: none; font-weight: bold; padding: 10px 18px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
+                        <span>Ir a Reportes con IA</span> ➔
+                    </button>
+                </div>
+
                 <h2>Métricas & Encuestas de Satisfacción</h2>
                 <div class="kpi-grid">
                     <div class="kpi-card">
@@ -626,7 +638,7 @@
                     <div style="display: flex; align-items: center; justify-content: space-between;">
                         <div>
                             <h2 style="margin: 0; color: var(--gold); display: flex; align-items: center; gap: 10px;">
-                                <span>🤖</span> Reportes Inteligentes & Campañas WhatsApp con IA
+                                <span>🤖</span> Reportes con IA & Campañas WhatsApp
                             </h2>
                             <p style="color: #bbb; margin: 6px 0 0 0; font-size: 0.95rem;">
                                 Consulta en lenguaje natural para segmentar clientes (ej: Top 10 que más consumieron, inactivos, VIPs) y envíales promociones personalizadas a su WhatsApp.
