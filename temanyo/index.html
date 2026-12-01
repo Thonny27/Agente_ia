@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temanyo — CRM e Inteligencia Comercial a partir de cada boleta</title>
+  <meta name="description" content="Temanyo es una plataforma de inteligencia comercial y CRM que transforma automáticamente las boletas de compra en información estructurada para conocer a tus clientes y generar nuevas ventas." />
+  <link rel="icon" type="image/png" href="/temanyo-assets/img/isotipo-temanyo.png" />
+
+  <!-- Tipografías oficiales del Manual de Identidad Visual: Manrope + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/temanyo-assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       HEADER / NAVEGACIÓN
+       ===================================================================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-bar">
+      <a href="#inicio" class="brand-link" aria-label="Temanyo - Inicio">
+        <img src="/temanyo-assets/img/logo-temanyo.png" alt="Temanyo" class="brand-logo" width="180" height="47" />
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#solucion">Solución</a></li>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#funciones">Funciones</a></li>
+          <li><a href="#campanas">Campañas</a></li>
+          <li><a href="#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-login">Acceso clientes</a>
+        <a href="#contacto" class="btn btn--primary btn--sm">Solicitar una demo</a>
+      </div>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="mobileMenu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <ul>
+        <li><a href="#solucion">Solución</a></li>
+        <li><a href="#como-funciona">Cómo funciona</a></li>
+        <li><a href="#funciones">Funciones</a></li>
+        <li><a href="#campanas">Campañas</a></li>
+        <li><a href="#faq">Preguntas frecuentes</a></li>
+      </ul>
+      <div class="mobile-menu-actions">
+        <a href="/login" class="btn btn--secondary btn--full">Acceso clientes</a>
+        <a href="#contacto" class="btn btn--primary btn--full">Solicitar una demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================================================================
+         01 / PORTADA
+         =================================================================== -->
+    <section class="hero" id="inicio">
+      <img src="/temanyo-assets/img/patron-grafico.svg" alt="" aria-hidden="true" class="hero-bg-pattern" />
+
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span>CRM e inteligencia comercial</span>
+          </div>
+
+          <h1>Conoce a tus clientes y haz que cada compra cuente.</h1>
+
+          <p class="hero-lead">
+            Transforma cada boleta en información valiosa para conocer hábitos de consumo, identificar oportunidades y generar nuevas ventas.
+          </p>
+
+          <p class="hero-statement">
+            Temanyo convierte tus ventas en conocimiento y tu conocimiento en oportunidades comerciales.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#contacto" class="btn btn--primary btn--lg">
+              <span>Solicitar una demo</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a href="#solucion" class="btn btn--secondary btn--lg">Conocer más</a>
+          </div>
+        </div>
+
+        <!-- Representación conceptual del flujo: Boleta -> Datos -> Oportunidades -->
+        <div class="hero-visual" aria-label="Flujo conceptual: de boleta a datos y oportunidades comerciales">
+          <div class="flow-canvas">
+            <div class="flow-canvas-header">
+              <span class="flow-canvas-label">Flujo conceptual de valor</span>
+              <span class="flow-tag">Automatizado</span>
+            </div>
+
+            <div class="flow-stages">
+              <!-- Etapa 1: Boleta -->
+              <div class="flow-node">
+                <div class="flow-node-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                    <path d="M8 7h8" />
+                    <path d="M8 11h8" />
+                    <path d="M8 15h5" />
+                  </svg>
+                </div>
+                <div class="flow-node-body">
+                  <div class="flow-node-step">01 • Boleta</div>
+                  <div class="flow-node-title">Registro simple mediante QR</div>
+                  <div class="flow-node-desc">El cliente escanea tu código QR y sube una foto de su comprobante de compra.</div>
+                </div>
+              </div>
+
+              <div class="flow-connector" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
+              </div>
+
+              <!-- Etapa 2: Datos -->
+              <div class="flow-node flow-node--highlight">
+                <div class="flow-node-icon flow-node-icon--indigo">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" />
+                    <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" />
+                  </svg>
+                </div>
+                <div class="flow-node-body">
+                  <div class="flow-node-step">02 • Datos estructurados</div>
+                  <div class="flow-node-title">Perfil e historial de cada cliente</div>
+                  <div class="flow-pills">
+                    <span class="flow-pill">Productos favoritos</span>
+                    <span class="flow-pill">Frecuencia</span>
+                    <span class="flow-pill">Consumo</span>
+                    <span class="flow-pill">Opiniones</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-connector" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
+              </div>
+
+              <!-- Etapa 3: Oportunidades -->
+              <div class="flow-node">
+                <div class="flow-node-icon flow-node-icon--violet">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                </div>
+                <div class="flow-node-body">
+                  <div class="flow-node-step">03 • Oportunidades comerciales</div>
+                  <div class="flow-node-title">Segmentación, campañas y fidelización</div>
+                  <div class="flow-node-desc">Comunicaciones personalizadas por WhatsApp y correo, además de programas de puntos.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         02 / EL PROBLEMA
+         =================================================================== -->
+    <section class="section section--surface" id="problema">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>02 / El problema</div>
+          <h2>¿Tus clientes compran pero no sabes quiénes son?</h2>
+        </div>
+
+        <div class="problem-grid">
+          <div class="problem-main-card reveal">
+            <div>
+              <p>
+                Vendes todos los días, en tu local o a través de aplicaciones de delivery. Sin embargo, muchas veces no sabes quién está detrás de cada pedido, qué consume, cuánto gasta o con qué frecuencia compra.
+              </p>
+              <p>
+                Tus ventas generan información. Pero, si no puedes acceder a ella, estás perdiendo oportunidades de conocer y conectar con tus clientes.
+              </p>
+            </div>
+            <div class="problem-callout">
+              Sin una base de datos propia, cada compra termina en la boleta en lugar de iniciar una relación comercial duradera.
+            </div>
+          </div>
+
+          <aside class="delivery-card reveal">
+            <div>
+              <div class="delivery-card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+              </div>
+              <h3>¿Vendes por aplicaciones de delivery?</h3>
+              <p>
+                Las aplicaciones te ayudan a conseguir pedidos, pero no necesariamente te permiten construir una relación directa con tus clientes. Temanyo te ayuda a generar tu propia base de datos y aprovechar la información de sus compras.
+              </p>
+            </div>
+
+            <ul class="delivery-points">
+              <li><span class="dot" aria-hidden="true"></span><span>Construye tu propia base de clientes desde cada empaque</span></li>
+              <li><span class="dot" aria-hidden="true"></span><span>Conecta directamente sin depender únicamente de intermediarios</span></li>
+              <li><span class="dot" aria-hidden="true"></span><span>Centraliza las compras de salón y delivery en un solo lugar</span></li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         03 / LA SOLUCIÓN
+         =================================================================== -->
+    <section class="section" id="solucion">
+      <div class="container solution-grid">
+        <div class="solution-copy reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>03 / La solución</div>
+          <h2>Convierte cada boleta en conocimiento sobre tus clientes.</h2>
+
+          <p style="margin-top: 20px;">
+            Temanyo es una plataforma de inteligencia comercial y CRM que transforma automáticamente las boletas de compra en información estructurada.
+          </p>
+          <p>
+            A través de un sencillo sistema de registro mediante QR, recopila y organiza información sobre tus clientes y sus hábitos de consumo, permitiéndote conocerlos mejor y construir una relación directa con ellos.
+          </p>
+          <p>
+            Convierte la información en oportunidades para tomar mejores decisiones, personalizar promociones y generar nuevas ventas.
+          </p>
+
+          <blockquote class="solution-quote">
+            “Más que registrar ventas, se trata de entender qué hay detrás de ellas.”
+          </blockquote>
+        </div>
+
+        <!-- Representación conceptual de transformación de boleta a perfil -->
+        <div class="transform-diagram reveal" aria-label="Esquema conceptual de transformación de una boleta en un perfil de cliente">
+          <div class="diagram-caption">
+            <span>Transformación automática</span>
+            <span>Esquema conceptual</span>
+          </div>
+
+          <div class="transform-cards">
+            <!-- Boleta de entrada -->
+            <div class="concept-box">
+              <div class="concept-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#011E5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                  <path d="M8 7h8" />
+                  <path d="M8 11h8" />
+                  <path d="M8 15h5" />
+                </svg>
+                <span>Boleta de compra</span>
+              </div>
+              <div class="receipt-lines">
+                <div class="receipt-row">
+                  <span>Comprobante</span>
+                  <div class="receipt-bar" style="width: 55px;"></div>
+                </div>
+                <div class="receipt-row">
+                  <span>Fecha y hora</span>
+                  <div class="receipt-bar" style="width: 68px;"></div>
+                </div>
+                <div class="receipt-row">
+                  <span>Productos</span>
+                  <div class="receipt-bar" style="width: 74px;"></div>
+                </div>
+                <div class="receipt-row">
+                  <span>Importe total</span>
+                  <div class="receipt-bar" style="width: 48px; background: rgba(95, 98, 253, 0.25);"></div>
+                </div>
+                <div class="receipt-row">
+                  <span>Código QR</span>
+                  <div class="receipt-bar" style="width: 40px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flecha de procesamiento -->
+            <div class="transform-arrow" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </div>
+
+            <!-- Perfil estructurado -->
+            <div class="concept-box concept-box--accent">
+              <div class="concept-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F62FD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span>Perfil de cliente</span>
+              </div>
+              <div class="profile-fields">
+                <div class="profile-field">
+                  <div class="profile-field-label">Identidad & contacto</div>
+                  <div class="profile-field-val">Datos validados del cliente</div>
+                </div>
+                <div class="profile-field">
+                  <div class="profile-field-label">Consumo y preferencias</div>
+                  <div class="profile-field-val">Productos, montos y recurrencia</div>
+                </div>
+                <div class="profile-field">
+                  <div class="profile-field-label">Acción comercial</div>
+                  <div class="profile-field-val">Segmento listo para campañas</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         04 / CÓMO FUNCIONA
+         =================================================================== -->
+    <section class="section section--surface" id="como-funciona">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>04 / Cómo funciona</div>
+          <h2>Cuatro pasos simples para conocer y fidelizar a tus clientes</h2>
+        </div>
+
+        <div class="steps-intro-banner reveal">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5F62FD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <p>
+            Muchos se preocupan por solo atraer nuevos clientes… Temanyo te ayuda a fidelizar a los que ya captaste, recuperarlos o incentivarlos a elevar su ticket y frecuencia de recompra.
+          </p>
+        </div>
+
+        <ol class="steps-grid" style="list-style: none;">
+          <!-- Paso 1 -->
+          <li class="step-card reveal">
+            <div class="step-top">
+              <span class="step-number">Paso 01</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <path d="M14 14h3v3h-3z" />
+                  <path d="M20 14v.01" />
+                  <path d="M20 20h-3v-1" />
+                  <path d="M14 20h.01" />
+                </svg>
+              </div>
+            </div>
+            <h3>Invita a tus clientes a participar</h3>
+            <p>
+              Coloca tu código QR en flyers, mesas, mostradores o empaques de delivery. Motiva a tus clientes a registrarse mediante promociones, beneficios o incentivos.
+            </p>
+          </li>
+
+          <!-- Paso 2 -->
+          <li class="step-card reveal">
+            <div class="step-top">
+              <span class="step-number">Paso 02</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3" width="16" height="18" rx="2" />
+                  <line x1="8" y1="8" x2="16" y2="8" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                  <line x1="8" y1="16" x2="12" y2="16" />
+                </svg>
+              </div>
+            </div>
+            <h3>Registran sus datos y su compra</h3>
+            <p>
+              Escanean el QR, acceden a tu formulario personalizado, completan sus datos y cargan una fotografía de su boleta.
+            </p>
+          </li>
+
+          <!-- Paso 3 -->
+          <li class="step-card reveal">
+            <div class="step-top">
+              <span class="step-number">Paso 03</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                  <rect x="9" y="9" width="6" height="6" />
+                  <line x1="9" y1="1" x2="9" y2="4" />
+                  <line x1="15" y1="1" x2="15" y2="4" />
+                  <line x1="9" y1="20" x2="9" y2="23" />
+                  <line x1="15" y1="20" x2="15" y2="23" />
+                  <line x1="20" y1="9" x2="23" y2="9" />
+                  <line x1="20" y1="14" x2="23" y2="14" />
+                  <line x1="1" y1="9" x2="4" y2="9" />
+                  <line x1="1" y1="14" x2="4" y2="14" />
+                </svg>
+              </div>
+            </div>
+            <h3>Temanyo procesa la información</h3>
+            <p>
+              Analiza automáticamente las boletas, extrae los datos de compra y los organiza en una base de datos estructurada.
+            </p>
+          </li>
+
+          <!-- Paso 4 -->
+          <li class="step-card reveal">
+            <div class="step-top">
+              <span class="step-number">Paso 04</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 2 11 13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </div>
+            </div>
+            <h3>Conoce y conecta con tus clientes</h3>
+            <p>
+              Identifica hábitos de consumo, crea segmentos y envía campañas personalizadas por WhatsApp o correo electrónico.
+            </p>
+          </li>
+        </ol>
+
+        <div class="steps-footer-note reveal">
+          Tú decides cómo incentivar a tus clientes. Temanyo se encarga de transformar su participación en información valiosa para tu negocio.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         05 / CONOCE A TUS CLIENTES (Grilla de 8 tarjetas)
+         =================================================================== -->
+    <section class="section" id="funciones">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>05 / Conoce a tus clientes</div>
+          <h2>Conoce lo que hay detrás de cada compra y descubre qué piensan tus clientes.</h2>
+          <p>
+            Temanyo te permite recopilar y analizar información sobre los hábitos de consumo y las opiniones de tus clientes, ayudándote a identificar oportunidades de mejora y crecimiento.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <!-- 1 -->
+          <article class="feature-card reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+              </div>
+            </div>
+            <h3>Preferencias de consumo</h3>
+            <p>Qué productos compran y cuáles son sus favoritos.</p>
+          </article>
+
+          <!-- 2 -->
+          <article class="feature-card reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+              </div>
+            </div>
+            <h3>Frecuencia de compra</h3>
+            <p>Cada cuánto regresan y cómo evoluciona su consumo.</p>
+          </article>
+
+          <!-- 3 -->
+          <article class="feature-card reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23" />
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+              </div>
+            </div>
+            <h3>Gastos y consumo</h3>
+            <p>Cuánto gastan, cuánto te han generado de manera acumulada y cuál es su ticket promedio.</p>
+          </article>
+
+          <!-- 4 -->
+          <article class="feature-card reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                  <line x1="12" y1="3" x2="12" y2="5" />
+                  <line x1="12" y1="19" x2="12" y2="21" />
+                  <line x1="3" y1="12" x2="5" y2="12" />
+                  <line x1="19" y1="12" x2="21" y2="12" />
+                </svg>
+              </div>
+            </div>
+            <h3>Comportamiento de compra</h3>
+            <p>Patrones y hábitos que caracterizan a tus consumidores.</p>
+          </article>
+
+          <!-- 5 -->
+          <article class="feature-card reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </div>
+            </div>
+            <h3>Historial de compras</h3>
+            <p>Cuándo compran y cómo cambia su relación con el negocio.</p>
+          </article>
+
+          <!-- 6 -->
+          <article class="feature-card reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+            </div>
+            <h3>Evolución del cliente</h3>
+            <p>Identifica clientes frecuentes, ocasionales y aquellos que dejaron de comprar.</p>
+          </article>
+
+          <!-- 7 (Opcional) -->
+          <article class="feature-card feature-card--optional reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  <line x1="9" y1="9" x2="15" y2="9" />
+                  <line x1="9" y1="13" x2="13" y2="13" />
+                </svg>
+              </div>
+              <span class="optional-badge">Opcional *</span>
+            </div>
+            <h3>Opiniones y satisfacción*</h3>
+            <p>Recopila opiniones mediante formularios y encuestas personalizables. Desde preguntas rápidas sobre la experiencia de compra hasta evaluaciones detalladas de productos, atención y servicio.</p>
+          </article>
+
+          <!-- 8 (Opcional) -->
+          <article class="feature-card feature-card--optional reveal">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </div>
+              <span class="optional-badge">Opcional *</span>
+            </div>
+            <h3>Reseñas y reputación online*</h3>
+            <p>Facilita la recopilación de reseñas de Google y promueve que tus clientes compartan sus experiencias, fortaleciendo la presencia digital de tu negocio.</p>
+          </article>
+        </div>
+
+        <div class="features-footnote reveal">
+          <span>* ¡Puedes customizar el formulario que verán tus clientes como tú prefieras!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         06 / DE LOS DATOS A LAS VENTAS (Campañas + Puntos)
+         =================================================================== -->
+    <section class="section section--surface" id="campanas">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>06 / De los datos a las ventas</div>
+          <h2>El siguiente paso es convertir información en ventas.</h2>
+          <p>
+            Conoce los hábitos y preferencias de tus clientes, crea segmentos específicos y desarrolla campañas personalizadas para conectar con ellos en el momento adecuado.
+          </p>
+        </div>
+
+        <div class="sales-stack">
+          <!-- Bloque 1: Campañas personalizadas -->
+          <div class="campaigns-block reveal">
+            <div class="campaigns-grid">
+              <div>
+                <h3>Campañas personalizadas</h3>
+                <p style="margin-top: 10px;">
+                  Con Temanyo puedes crear y enviar campañas directamente desde la plataforma, a través de WhatsApp y correo electrónico.
+                </p>
+
+                <div class="channel-pills">
+                  <span class="channel-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F62FD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                    WhatsApp
+                  </span>
+                  <span class="channel-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F62FD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                      <polyline points="22,6 12,13 2,6" />
+                    </svg>
+                    Correo electrónico
+                  </span>
+                </div>
+
+                <ul class="usecase-list">
+                  <li>
+                    <svg class="usecase-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Recuperar clientes que llevan tiempo sin comprar</span>
+                  </li>
+                  <li>
+                    <svg class="usecase-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Premiar la frecuencia de clientes habituales</span>
+                  </li>
+                  <li>
+                    <svg class="usecase-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Promocionar productos a quienes suelen consumirlos</span>
+                  </li>
+                  <li>
+                    <svg class="usecase-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Aumentar consumo con promociones orientadas al ticket</span>
+                  </li>
+                  <li>
+                    <svg class="usecase-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Personalizar comunicaciones según intereses y comportamientos</span>
+                  </li>
+                  <li>
+                    <svg class="usecase-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Fortalecer la relación con tus clientes</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div class="examples-header">
+                  <span class="examples-label">Ejemplos de mensajes</span>
+                  <span class="examples-disclaimer">Ejemplos ilustrativos</span>
+                </div>
+
+                <div class="examples-grid">
+                  <div class="message-example">
+                    <span class="message-example-tag">Reactivación</span>
+                    <div class="message-bubble">
+                      “¡Te extrañamos! Hace tiempo que no nos visitas. Tenemos una sorpresa especial para tu próxima compra.”
+                    </div>
+                  </div>
+
+                  <div class="message-example">
+                    <span class="message-example-tag">Fidelización</span>
+                    <div class="message-bubble">
+                      “Gracias por elegirnos siempre. Queremos agradecer tu preferencia con un beneficio exclusivo.”
+                    </div>
+                  </div>
+
+                  <div class="message-example">
+                    <span class="message-example-tag">Preferencias</span>
+                    <div class="message-bubble">
+                      “¿Te gusta nuestra hamburguesa clásica? Tenemos una nueva propuesta que creemos que te va a encantar.”
+                    </div>
+                  </div>
+
+                  <div class="message-example">
+                    <span class="message-example-tag">Reconocimiento</span>
+                    <div class="message-bubble">
+                      “Eres un cliente importante para nosotros y, por eso, en el mes de tu cumpleaños, ¡las bebidas van por nuestra cuenta!”
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Programa de puntos -->
+          <div class="loyalty-block reveal">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span>Programa de fidelización</div>
+              <h3>Fideliza a tus clientes con puntos</h3>
+              <div class="loyalty-sub">Premia cada compra. Incentiva la próxima.</div>
+              <p>
+                Implementa un programa de acumulación de puntos para recompensar la preferencia de tus clientes. Permíteles acumular puntos con sus compras y utilizarlos para acceder a beneficios, descuentos o recompensas que defina tu negocio.
+              </p>
+            </div>
+
+            <div class="loyalty-visual" aria-label="Flujo conceptual del programa de puntos">
+              <div class="loyalty-steps">
+                <div class="loyalty-step-item">
+                  <div class="loyalty-step-badge" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="loyalty-step-title">Cada boleta suma puntos</div>
+                    <div class="loyalty-step-desc">Conversión configurable según las reglas de tu negocio.</div>
+                  </div>
+                </div>
+
+                <div class="loyalty-step-item">
+                  <div class="loyalty-step-badge" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="loyalty-step-title">Notificación automática al cliente</div>
+                    <div class="loyalty-step-desc">Informa los puntos ganados y el saldo actualizado tras cada visita.</div>
+                  </div>
+                </div>
+
+                <div class="loyalty-step-item">
+                  <div class="loyalty-step-badge" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 12 20 22 4 22 4 12" />
+                      <rect x="2" y="7" width="20" height="5" />
+                      <line x1="12" y1="22" x2="12" y2="7" />
+                      <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                      <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="loyalty-step-title">Canje de recompensas</div>
+                    <div class="loyalty-step-desc">Beneficios, descuentos o cortesías que impulsan la recompra.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         07 / TU INFORMACIÓN, SIEMPRE TUYA
+         =================================================================== -->
+    <section class="section" id="privacidad-control">
+      <div class="container">
+        <div class="ownership-statement reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>07 / Tu información, siempre tuya</div>
+          <h2>Tu información es un activo. Ten el control sobre ella.</h2>
+          <p class="lead" style="margin-top: 16px;">
+            Toda la información recopilada a través de Temanyo se organiza y almacena de forma centralizada en nuestra plataforma. Cada comercio dispone de acceso a su propia base de datos, con la posibilidad de consultarla y exportarla libremente para utilizarla en sus propias estrategias y procesos comerciales.
+          </p>
+          <div class="ownership-highlight">
+            Construye tu propia base de conocimiento sobre tus clientes y conserva el control de tu información.
+          </div>
+        </div>
+
+        <div class="trust-grid">
+          <article class="trust-card reveal">
+            <div class="trust-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" />
+                <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" />
+              </svg>
+            </div>
+            <h3>Almacenamiento centralizado</h3>
+            <p>Tu información organizada y disponible en los servidores de Temanyo, accesible en cualquier momento desde tu panel.</p>
+          </article>
+
+          <article class="trust-card reveal">
+            <div class="trust-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </div>
+            <h3>Exportación de datos</h3>
+            <p>Descarga tu base de datos cuando lo necesites para integrarla en tus reportes, estrategias o procesos comerciales.</p>
+          </article>
+
+          <article class="trust-card reveal">
+            <div class="trust-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
+              </svg>
+            </div>
+            <h3>Privacidad de datos</h3>
+            <p>Cada cliente debe aceptar las políticas y condiciones de tratamiento de datos personales al momento de completar su formulario. Nosotros no compartimos tu información con nadie más.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         08 / PREGUNTAS FRECUENTES (ACORDEÓN)
+         =================================================================== -->
+    <section class="section section--surface" id="faq">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>08 / Preguntas frecuentes</div>
+          <h2>Resolvemos tus dudas sobre Temanyo</h2>
+        </div>
+
+        <div class="faq-list reveal" id="faqAccordion">
+          <div class="faq-item is-open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>¿Qué es Temanyo?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel" style="max-height: 300px;">
+              <div class="faq-answer">
+                Temanyo es una plataforma de CRM e inteligencia comercial que transforma automáticamente las boletas de compra en información estructurada para ayudarte a conocer mejor a tus clientes, analizar sus hábitos de consumo y desarrollar estrategias comerciales.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Cómo se recopila la información de mis clientes?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Tu negocio dispone de un código QR que puedes colocar en flyers, mesas, mostradores, empaques u otros puntos de contacto. Tus clientes lo escanean, acceden a un formulario personalizado, registran sus datos y cargan una fotografía de su boleta.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Tengo que ingresar manualmente la información de las boletas?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                No. Temanyo analiza automáticamente las imágenes de las boletas y extrae la información de compra para organizarla en una base de datos estructurada.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Puedo personalizar el formulario?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Sí. Puedes adaptar el formulario a la identidad y necesidades de tu negocio, definiendo la experiencia de registro que tendrán tus clientes.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Qué información puedo obtener?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Puedes conocer información como frecuencia de compra, preferencias de consumo, productos adquiridos, gastos, historial de compras y otros patrones de comportamiento.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Puedo enviar promociones a mis clientes?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Sí. Temanyo permite crear y enviar campañas segmentadas directamente desde la plataforma, utilizando canales como WhatsApp y correo electrónico.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Puedo implementar encuestas de satisfacción?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Sí. Puedes incorporar formularios y encuestas personalizadas, desde preguntas sencillas hasta cuestionarios más detallados, para conocer la opinión de tus clientes.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Puedo recopilar reseñas de Google?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Sí. Puedes incentivar a tus clientes a compartir sus experiencias y dejar reseñas en el perfil de Google de tu negocio.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Temanyo cuenta con un programa de fidelización?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Sí. Puedes implementar opcionalmente un sistema de acumulación de puntos para recompensar las compras de tus clientes y ofrecerles beneficios.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Quién es dueño de la información recopilada?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                Cada comercio dispone de su propia base de datos, alojada en los servidores de Temanyo, y puede acceder a ella y exportarla libremente.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>¿Temanyo sirve únicamente para restaurantes?</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                No. Puede utilizarse en diferentes tipos de negocios, como restaurantes, cafeterías, barberías, salones de belleza, tiendas y otros comercios.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         09 / CONTACTO Y CIERRE
+         =================================================================== -->
+    <section class="section contact-section" id="contacto">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>09 / Contacto y cierre</div>
+          <h2>Ya tienes clientes. Ahora es momento de conocerlos mejor.</h2>
+          <p class="lead">
+            Descubre cómo Temanyo puede ayudarte a construir tu propia base de datos, entender los hábitos de consumo de tus clientes y transformar esa información en nuevas oportunidades de venta.
+          </p>
+
+          <div class="contact-cta-group">
+            <button type="button" class="btn btn--primary btn--lg" id="focusDemoBtn">Solicitar una demo</button>
+            <a href="#contactForm" class="btn btn--secondary btn--lg">Contactar con nosotros</a>
+          </div>
+
+          <div class="contact-meta">
+            <div class="contact-meta-item">
+              <div class="contact-meta-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </div>
+              <div>
+                <div class="contact-meta-label">Correo comercial</div>
+                <div class="contact-meta-val">contacto@temanyo.com</div>
+              </div>
+            </div>
+
+            <div class="contact-meta-item">
+              <div class="contact-meta-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div>
+                <div class="contact-meta-label">Demostración personalizada</div>
+                <div class="contact-meta-val">Te mostramos el flujo completo adaptado a tu rubro</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form-card reveal">
+          <h3>Solicita una demostración</h3>
+          <p class="contact-form-sub">Completa tus datos y nuestro equipo se pondrá en contacto contigo.</p>
+
+          <div id="formAlert" class="form-alert" role="alert" aria-live="polite"></div>
+
+          <form id="contactForm" novalidate>
+            <!-- Campo honeypot anti-spam invisible para usuarios reales -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="website_url">No llenar este campo</label>
+              <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="nombre">Nombre y apellido *</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Ej. Mariana Quispe" required autocomplete="name" />
+                <span class="field-error" id="error-nombre">Ingresa tu nombre y apellido.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="negocio">Nombre del negocio *</label>
+                <input type="text" id="negocio" name="negocio" placeholder="Ej. Café Central" required autocomplete="organization" />
+                <span class="field-error" id="error-negocio">Ingresa el nombre de tu negocio.</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="rubro">Rubro del negocio *</label>
+              <select id="rubro" name="rubro" required>
+                <option value="">Selecciona un rubro...</option>
+                <option value="Restaurante / Gastronomía">Restaurante / Gastronomía</option>
+                <option value="Cafetería / Pastelería">Cafetería / Pastelería</option>
+                <option value="Barbería / Peluquería">Barbería / Peluquería</option>
+                <option value="Salón de belleza / Spa">Salón de belleza / Spa</option>
+                <option value="Tienda / Retail">Tienda / Retail</option>
+                <option value="Otro comercio">Otro comercio</option>
+              </select>
+              <span class="field-error" id="error-rubro">Selecciona el rubro de tu negocio.</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="correo">Correo electrónico *</label>
+                <input type="email" id="correo" name="correo" placeholder="nombre@tunegocio.com" required autocomplete="email" />
+                <span class="field-error" id="error-correo">Ingresa un correo electrónico válido.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="telefono">Teléfono / WhatsApp *</label>
+                <input type="tel" id="telefono" name="telefono" placeholder="+51 999 999 999" required autocomplete="tel" />
+                <span class="field-error" id="error-telefono">Ingresa un número de teléfono válido.</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="mensaje">Mensaje <span class="optional-tag">(opcional)</span></label>
+              <textarea id="mensaje" name="mensaje" rows="3" placeholder="Cuéntanos brevemente sobre tu negocio o qué te gustaría lograr con Temanyo..."></textarea>
+            </div>
+
+            <label class="privacy-consent" for="privacidadCheck">
+              <input type="checkbox" id="privacidadCheck" name="privacidad" required />
+              <span>
+                He leído y acepto la <a href="/privacidad" target="_blank" rel="noopener noreferrer">Política de privacidad</a> y los <a href="/terminos-temanyo" target="_blank" rel="noopener noreferrer">Términos y condiciones</a> para que Temanyo atienda mi solicitud comercial.
+              </span>
+            </label>
+            <span class="field-error" id="error-privacidad" style="margin-top: -14px; margin-bottom: 16px;">Debes aceptar la política de privacidad para continuar.</span>
+
+            <button type="submit" class="btn btn--primary btn--lg btn--full" id="submitContactBtn">
+              Enviar solicitud
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER (Fondo blanco puro para preservar logotipo oficial intacto)
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#inicio" aria-label="Temanyo">
+            <img src="/temanyo-assets/img/logo-temanyo.png" alt="Temanyo" class="footer-logo" width="165" height="43" />
+          </a>
+          <p class="footer-tagline">
+            CRM e inteligencia comercial. Convierte cada boleta en conocimiento sobre tus clientes y en nuevas oportunidades de venta.
+          </p>
+          <div class="social-links" aria-label="Redes sociales de Temanyo">
+            <a href="#contacto" class="social-link" aria-label="LinkedIn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+            </a>
+            <a href="#contacto" class="social-link" aria-label="Instagram">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Plataforma</h4>
+          <ul>
+            <li><a href="#solucion">La solución</a></li>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#funciones">Conoce a tus clientes</a></li>
+            <li><a href="#campanas">Campañas y puntos</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="#privacidad-control">Control de tu información</a></li>
+            <li><a href="#faq">Preguntas frecuentes</a></li>
+            <li><a href="/login">Acceso clientes</a></li>
+            <li><a href="/bentobox">Ejemplo de registro QR</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contacto</h4>
+          <ul>
+            <li><a href="mailto:contacto@temanyo.com">contacto@temanyo.com</a></li>
+            <li><a href="#contacto">Solicitar una demo</a></li>
+            <li><a href="/privacidad">Política de privacidad</a></li>
+            <li><a href="/terminos-temanyo">Términos y condiciones</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© <span id="currentYear">2026</span> Temanyo. Todos los derechos reservados.</div>
+        <div class="footer-legal-links">
+          <a href="/privacidad">Política de privacidad</a>
+          <a href="/terminos-temanyo">Términos y condiciones</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/temanyo-assets/js/main.js"></script>
+</body>
+</html>

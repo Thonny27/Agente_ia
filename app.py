@@ -207,13 +207,96 @@ USUARIOS_SISTEMA = {
     'admin': 'admin123'
 }
 
+SOLICITUDES_EXCEL = "solicitudes_demo.xlsx"
+CONTACTO_RATE_LIMIT = {}
+
 @app.route('/')
 def index():
+    return send_from_directory('temanyo', 'index.html')
+
+@app.route('/temanyo-assets/<path:filename>')
+def temanyo_assets(filename):
+    return send_from_directory(os.path.join('temanyo', 'assets'), filename)
+
+@app.route('/privacidad')
+def temanyo_privacidad():
+    return send_from_directory('temanyo', 'privacidad.html')
+
+@app.route('/terminos-temanyo')
+def temanyo_terminos():
+    return send_from_directory('temanyo', 'terminos.html')
+
+@app.route('/bentobox')
+def bentobox_landing():
     return send_from_directory('landing_page', 'index.html')
 
 @app.route('/terminos')
 def terminos():
     return send_from_directory('landing_page', 'terminos.html')
+
+@app.route('/api/contacto', methods=['POST'])
+def api_contacto():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        # Protección anti-spam (honeypot)
+        if str(data.get('website_url', '')).strip():
+            return jsonify({"success": True, "message": "Solicitud recibida."}), 200
+
+        # Protección básica contra envíos repetidos desde la misma IP
+        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr or 'local').split(',')[0].strip()
+        now_ts = time.time()
+        recent = [t for t in CONTACTO_RATE_LIMIT.get(client_ip, []) if now_ts - t < 600]
+        if len(recent) >= 5:
+            return jsonify({"error": "Has enviado demasiadas solicitudes en pocos minutos. Intenta nuevamente más tarde."}), 429
+        recent.append(now_ts)
+        CONTACTO_RATE_LIMIT[client_ip] = recent
+
+        nombre = str(data.get('nombre', '')).strip()
+        negocio = str(data.get('negocio', '')).strip()
+        rubro = str(data.get('rubro', '')).strip()
+        correo = str(data.get('correo', '')).strip()
+        telefono = str(data.get('telefono', '')).strip()
+        mensaje = str(data.get('mensaje', '')).strip()
+        privacidad = bool(data.get('privacidad', False))
+
+        if len(nombre) < 2 or len(negocio) < 2 or not rubro:
+            return jsonify({"error": "Completa tu nombre, nombre del negocio y rubro."}), 400
+        if not re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$', correo):
+            return jsonify({"error": "Ingresa un correo electrónico válido."}), 400
+        if len(re.sub(r'\D', '', telefono)) < 7:
+            return jsonify({"error": "Ingresa un número de teléfono o WhatsApp válido."}), 400
+        if not privacidad:
+            return jsonify({"error": "Debes aceptar la política de privacidad para enviar tu solicitud."}), 400
+
+        nuevo_lead = {
+            "Fecha y hora": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
+            "Nombre y apellido": nombre,
+            "Nombre del negocio": negocio,
+            "Rubro del negocio": rubro,
+            "Correo electrónico": correo,
+            "Teléfono / WhatsApp": telefono,
+            "Mensaje": mensaje or "-",
+            "Aceptó privacidad": "Sí"
+        }
+
+        if os.path.exists(SOLICITUDES_EXCEL):
+            df_leads = pd.read_excel(SOLICITUDES_EXCEL)
+        else:
+            df_leads = pd.DataFrame(columns=list(nuevo_lead.keys()))
+
+        df_leads = pd.concat([df_leads, pd.DataFrame([nuevo_lead])], ignore_index=True)
+        with pd.ExcelWriter(SOLICITUDES_EXCEL, engine='openpyxl') as writer:
+            df_leads.to_excel(writer, sheet_name='Solicitudes_Demo', index=False)
+            autoajustar_columnas(writer)
+
+        return jsonify({
+            "success": True,
+            "message": f"¡Gracias, {nombre.split()[0]}! Recibimos tu solicitud para {negocio}. Nuestro equipo se pondrá en contacto contigo muy pronto."
+        }), 200
+    except Exception as e:
+        print(f"[ERROR /api/contacto]: {e}")
+        return jsonify({"error": "Ocurrió un error interno al guardar tu solicitud. Intenta nuevamente."}), 500
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
