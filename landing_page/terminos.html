@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y Condiciones | BentoBox Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #D32F2F;
+            --gold: #D4AF37;
+            --dark: #0A0A0A;
+            --dark-panel: #161616;
+            --text-light: #F5F5F5;
+            --text-muted: #BDBDBD;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--dark);
+            color: var(--text-light);
+            line-height: 1.7;
+            min-height: 100vh;
+            padding: 40px 20px 60px;
+            background-image: radial-gradient(circle at top center, rgba(211, 47, 47, 0.14), transparent 45%);
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.6rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .subtitle {
+            color: var(--gold);
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: rgba(22, 22, 22, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .doc-title {
+            font-size: 1.9rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .last-updated {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-top: 26px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 .num {
+            background: rgba(212, 175, 55, 0.18);
+            color: var(--gold);
+            font-size: 0.85rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        ul {
+            margin: 10px 0 14px 24px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        ul li {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            color: #EAEAEA;
+        }
+
+        .highlight-box {
+            background: rgba(212, 175, 55, 0.08);
+            border-left: 3px solid var(--gold);
+            padding: 15px 18px;
+            border-radius: 0 10px 10px 0;
+            margin: 20px 0;
+            font-size: 0.92rem;
+            color: #E0E0E0;
+        }
+
+        .actions {
+            margin-top: 35px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #E53935;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-outline:hover {
+            background: rgba(212, 175, 55, 0.12);
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 25px 20px;
+            }
+            .doc-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="/" class="logo">Bento<span>Box</span></a>
+            <div class="subtitle">Fusión Nikkei • Club de Beneficios</div>
+        </header>
+
+        <article class="card">
+            <h1 class="doc-title">Términos y Condiciones y Política de Privacidad</h1>
+            <div class="last-updated">Última actualización: Diciembre 2026 • Vigente para el territorio de la República del Perú</div>
+
+            <p>
+                Bienvenido al <strong>Club Exclusivo y Programa de Fidelización de BentoBox</strong>. Al marcar la casilla de aceptación y registrar sus datos y comprobante de pago en nuestra plataforma web, usted (en adelante, el <strong>"Usuario"</strong> o <strong>"Cliente"</strong>) declara haber leído, comprendido y aceptado íntegramente los presentes Términos y Condiciones, así como nuestra Política de Tratamiento de Datos Personales.
+            </p>
+
+            <h2><span class="num">1</span> Requisitos de Participación</h2>
+            <ul>
+                <li>Podrán participar personas naturales mayores de 18 años residentes en el Perú que cuenten con Documento Nacional de Identidad (DNI) o Carné de Extranjería (CE) vigente.</li>
+                <li>El registro es personal, gratuito e intransferible. Los beneficios y puntos acumulados se vinculan directamente al documento de identidad (DNI / CE) y número telefónico registrados.</li>
+                <li>El Cliente garantiza que la información proporcionada (nombres, apellidos, documento, celular, correo y fecha de nacimiento) es veraz, exacta y actualizada.</li>
+            </ul>
+
+            <h2><span class="num">2</span> Registro de Boletas y Validación</h2>
+            <ul>
+                <li>Para participar en las promociones y acumular puntos, el Cliente deberá subir una fotografía clara y legible de su boleta o comprobante de consumo emitido por <strong>BentoBox</strong>.</li>
+                <li>Cada comprobante de pago podrá ser registrado una única vez. Los comprobantes duplicados, ilegibles, adulterados o pertenecientes a otros comercios serán descartados automáticamente.</li>
+                <li>La plataforma utiliza herramientas de procesamiento automatizado e inteligencia artificial para leer el código de comprobante, fecha, productos consumidos y monto total con el fin de acreditar los beneficios de forma rápida y segura.</li>
+            </ul>
+
+            <h2><span class="num">3</span> Beneficio de Cumpleaños (Maki Acevichado)</h2>
+            <p>
+                Los clientes registrados que hayan completado su fecha de nacimiento y validado al menos una boleta de consumo serán elegibles para recibir la cortesía de cumpleaños (un <strong>Maki Acevichado</strong> o beneficio equivalente comunicado por BentoBox), sujeto a las siguientes condiciones:
+            </p>
+            <ul>
+                <li>El beneficio se comunica a través del número de WhatsApp o correo electrónico registrado y es válido únicamente durante la semana o fecha indicada en el mensaje de cortesía.</li>
+                <li>Para hacer efectivo el canje en local, el titular deberá presentar su documento de identidad original (DNI / CE) y el mensaje de confirmación enviado por BentoBox.</li>
+                <li>La promoción no es acumulable con otras ofertas, no es canjeable por dinero en efectivo y está sujeta a disponibilidad de stock en salón.</li>
+            </ul>
+
+            <h2><span class="num">4</span> Programa de Acumulación de Puntos</h2>
+            <p>
+                Por cada boleta válida registrada en el sistema, el Cliente acumulará puntos de fidelización calculados sobre el monto total consumido, conforme al factor de conversión vigente definido por <strong>BentoBox</strong>.
+            </p>
+            <ul>
+                <li>Tras el registro exitoso de cada comprobante, el sistema enviará una notificación informativa vía WhatsApp indicando los puntos ganados en esa visita y el saldo total acumulado.</li>
+                <li>Los puntos acumulados no tienen valor monetario, no pueden cederse a terceros y podrán ser canjeados por productos, descuentos o beneficios de acuerdo con la tabla de canje y reglas vigentes comunicadas por BentoBox.</li>
+                <li>BentoBox se reserva el derecho de ajustar el factor de conversión, las condiciones de canje o la vigencia de los puntos, comunicándolo previamente a través de sus canales oficiales.</li>
+            </ul>
+
+            <h2><span class="num">5</span> Encuesta de Satisfacción</h2>
+            <p>
+                Las calificaciones y respuestas enviadas en la encuesta de experiencia de servicio tienen fines exclusivamente estadísticos y de mejora continua de la calidad de atención, sabor, tiempos de entrega y servicio al cliente de BentoBox.
+            </p>
+
+            <h2><span class="num">6</span> Política de Protección de Datos Personales (Ley N° 29733)</h2>
+            <p>
+                En estricto cumplimiento de la <strong>Ley N° 29733 – Ley de Protección de Datos Personales</strong> y su Reglamento (Decreto Supremo N° 003-2013-JUS), informamos que los datos personales recopilados serán incorporados en el banco de datos de clientes de <strong>BentoBox</strong> con la finalidad de:
+            </p>
+            <ul>
+                <li>Gestionar la afiliación al Club BentoBox, verificar boletas y administrar el saldo de puntos y beneficios.</li>
+                <li>Enviar notificaciones operativas sobre puntos acumulados, confirmación de registros y cortesías de cumpleaños.</li>
+                <li>Remitir promociones personalizadas, descuentos, novedades de carta, campañas comerciales y encuestas de calidad a través de <strong>WhatsApp</strong> y <strong>correo electrónico</strong>.</li>
+            </ul>
+
+            <div class="highlight-box">
+                <strong>Derechos ARCO y Revocación:</strong> El Cliente podrá ejercer en cualquier momento sus derechos de Acceso, Rectificación, Cancelación y Oposición (ARCO), así como solicitar la baja de mensajes promocionales por WhatsApp o correo, enviando una solicitud directa por nuestro canal de atención al cliente o respondiendo con la palabra <strong>"BAJA"</strong> a cualquiera de nuestras comunicaciones.
+            </div>
+
+            <h2><span class="num">7</span> Seguridad y Confidencialidad</h2>
+            <p>
+                BentoBox adopta medidas técnicas y organizativas razonables para proteger los datos personales contra pérdida, acceso no autorizado o divulgación indebida. Los datos no serán vendidos ni cedidos a terceros ajenos a la operación tecnológica y comercial del programa de fidelización.
+            </p>
+
+            <h2><span class="num">8</span> Modificaciones y Vigencia</h2>
+            <p>
+                BentoBox podrá actualizar o modificar los presentes Términos y Condiciones cuando resulte necesario por razones operativas, comerciales o legales. Las modificaciones entrarán en vigor desde su publicación en esta misma dirección web. El uso continuo del programa implica la aceptación de las condiciones vigentes.
+            </p>
+
+            <div class="actions">
+                <button type="button" class="btn-back btn-primary" onclick="if (window.opener) { window.close(); } else { window.location.href = '/'; }">
+                    ← Volver al Formulario
+                </button>
+                <a href="/" class="btn-back btn-outline">Ir al Inicio</a>
+            </div>
+        </article>
+    </div>
+</body>
+</html>

@@ -211,6 +211,10 @@ USUARIOS_SISTEMA = {
 def index():
     return send_from_directory('landing_page', 'index.html')
 
+@app.route('/terminos')
+def terminos():
+    return send_from_directory('landing_page', 'terminos.html')
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':

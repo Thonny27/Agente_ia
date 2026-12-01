@@ -345,6 +345,77 @@
             font-weight: 500;
         }
 
+        /* Terms and Conditions Checkbox */
+        .terms-container {
+            margin-top: 18px;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            transition: border-color 0.25s ease, background 0.25s ease;
+        }
+
+        .terms-container:hover {
+            border-color: rgba(212, 175, 55, 0.45);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .terms-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #d4d4d4;
+            line-height: 1.5;
+            user-select: none;
+        }
+
+        .terms-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            margin-top: 2px;
+            border: 2px solid rgba(212, 175, 55, 0.65);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .terms-checkbox:checked {
+            background: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .terms-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0A0A0A;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .terms-link {
+            color: var(--gold);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 0.2s ease;
+        }
+
+        .terms-link:hover {
+            color: #FFE082;
+        }
+
         /* Submit Button */
         .btn-submit {
             width: 100%;
@@ -562,6 +633,18 @@
                         </div>
                     </div>
 
+                    <!-- Aceptación de Términos y Condiciones -->
+                    <div class="terms-container">
+                        <label class="terms-label" for="aceptarTerminos">
+                            <input type="checkbox" id="aceptarTerminos" name="aceptar_terminos" value="si" class="terms-checkbox" required>
+                            <span>
+                                He leído y acepto los
+                                <a href="/terminos" target="_blank" rel="noopener noreferrer" class="terms-link" onclick="event.stopPropagation();">Términos y Condiciones y Política de Privacidad</a>
+                                del Club BentoBox.
+                            </span>
+                        </label>
+                    </div>
+
                     <button type="submit" class="btn-submit" id="btnSubmit">ENVIAR BOLETA Y ACTIVAR</button>
                 </form>
             </div>
@@ -681,6 +764,13 @@
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            const terminosCheckbox = document.getElementById('aceptarTerminos');
+            if (terminosCheckbox && !terminosCheckbox.checked) {
+                alert('Por favor acepta los Términos y Condiciones antes de enviar tu boleta.');
+                terminosCheckbox.focus();
+                return;
+            }
             
             // Loading state
             const originalText = btnSubmit.innerHTML;
