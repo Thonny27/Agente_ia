@@ -397,83 +397,91 @@ def api_reportes_ia():
         filtrados = clientes
         criterio = f"Todos los clientes ({len(clientes)} en total)"
     elif prompt_usuario:
-        # Segmentación asistida + IA de alta velocidad (gemini-flash-lite-latest ~1s)
-        query_lower = prompt_usuario.lower()
-        
-        # 1. Atajos deterministas instantáneos (< 0.05 segundos) para consultas comunes
-        if any(w in query_lower for w in ["ultima", "última", "reciente", "ultimo", "último"]):
-            filtrados = sorted(clientes, key=lambda x: x['dias_inactivo'])[:5]
-            criterio = "Clientes con compras más recientes (última visita registrada)"
-        elif any(w in query_lower for w in ["inactivo", "no vienen", "no compran", "antiguo", "perdido"]):
-            filtrados = [c for c in clientes if c['dias_inactivo'] >= 20]
-            filtrados = sorted(filtrados, key=lambda x: x['dias_inactivo'], reverse=True)
-            criterio = "Clientes inactivos (+20 días sin registrar visitas)"
-        elif any(w in query_lower for w in ["puntos", "puntuacion", "acumulados"]):
-            filtrados = sorted(clientes, key=lambda x: x['puntos'], reverse=True)
-            criterio = "Clientes ordenados por mayor cantidad de puntos acumulados"
-        elif any(w in query_lower for w in ["top", "mayor consumo", "mas gastaron", "más gastaron", "mas consumieron", "más consumieron", "mejores clientes", "vip"]):
-            filtrados = sorted(clientes, key=lambda x: x['total_gastado'], reverse=True)[:10]
-            criterio = "Top 10 clientes con mayor consumo histórico"
-        else:
-            # 2. Análisis semántico con Gemini Flash-Lite ultra rápido (1.1 segundos)
-            try:
-                import google.generativeai as genai
-                prompt_resumen = []
-                for c in clientes:
-                    prompt_resumen.append({
-                        "dni": c['dni'],
-                        "nombre": c['cliente'],
-                        "total_gastado": c['total_gastado'],
-                        "compras": c['total_compras'],
-                        "puntos": c['puntos'],
-                        "plato_favorito": c['plato_favorito'],
-                        "dias_inactivo": c['dias_inactivo'],
-                        "ultima_visita": c['ultima_visita']
-                    })
+        # Segmentación real con IA (Gemini Flash-Lite ~1-2s, interpreta exactamente lo que pide el usuario)
+        try:
+            import google.generativeai as genai
+            api_key = os.getenv("GEMINI_API_KEY")
+            if api_key:
+                genai.configure(api_key=api_key)
 
-                gemini_prompt = f"""
-Eres un analista de CRM y marketing para el restaurante BentoBox.
-Tienes la siguiente lista de clientes en JSON:
+            prompt_resumen = []
+            for c in clientes:
+                # Formato ISO para que la IA compare fechas con 100% de precisión
+                ultima_iso = c['ultima_visita']
+                try:
+                    ultima_iso = datetime.strptime(c['ultima_visita'], '%d/%m/%Y').strftime('%Y-%m-%d')
+                except Exception:
+                    pass
+
+                prompt_resumen.append({
+                    "dni": str(c['dni']),
+                    "nombre": c['cliente'],
+                    "total_gastado": c['total_gastado'],
+                    "compras": c['total_compras'],
+                    "puntos": c['puntos'],
+                    "plato_favorito": c['plato_favorito'],
+                    "dias_inactivo": c['dias_inactivo'],
+                    "ultima_visita": c['ultima_visita'],
+                    "ultima_visita_iso": ultima_iso,
+                    "cumpleanos": c.get('cumpleanos', '')
+                })
+
+            hoy_str = datetime.now().strftime('%Y-%m-%d')
+            gemini_prompt = f"""
+Eres un analista experto de CRM e inteligencia comercial.
+Fecha de hoy (YYYY-MM-DD): {hoy_str}
+
+Base de clientes en formato JSON:
 {json.dumps(prompt_resumen, ensure_ascii=False)}
 
-Petición del usuario: "{prompt_usuario}"
+Petición exacta del usuario: "{prompt_usuario}"
 
-Instrucciones:
-1. Identifica qué clientes coinciden con la petición.
-2. Devuelve ÚNICAMENTE un objeto JSON con este formato:
+Reglas estrictas de filtrado:
+1. Respeta exactamente las cantidades y condiciones pedidas:
+   - Si pide en singular (ej. "la última venta", "la última compra", "el cliente que más gastó", "el que tiene más puntos"), devuelve SOLO 1 DNI (el que mejor cumple).
+   - Si pide una cantidad (ej. "los 3 mejores", "top 5"), devuelve como máximo esa cantidad ordenada de mayor a menor relevancia.
+   - Si pide una condición numérica (ej. "más de 100 puntos", "gasto menor a 100", "2 compras"), filtra estrictamente los que cumplen esa condición.
+   - Para comparar fechas recientes o antiguas, usa el campo "ultima_visita_iso" (YYYY-MM-DD) o "dias_inactivo" (menor dias_inactivo = compra más reciente).
+   - Si ningún cliente cumple la condición, devuelve "dnis_seleccionados": [].
+2. Devuelve ÚNICAMENTE un objeto JSON válido con este formato exacto:
 {{
-  "criterio": "Descripción clara del criterio aplicado",
-  "dnis_seleccionados": ["DNI1", "DNI2"]
+  "criterio": "Descripción breve y precisa en español del filtro aplicado",
+  "dnis_seleccionados": ["DNI1"]
 }}
 """
-                model_ia = genai.GenerativeModel(
-                    'gemini-flash-lite-latest',
-                    generation_config={"max_output_tokens": 300, "temperature": 0.1}
-                )
-                resp = model_ia.generate_content(gemini_prompt)
-                resp_text = resp.text.strip()
-                resp_text = re.sub(r'^```json\s*', '', resp_text, flags=re.IGNORECASE)
-                resp_text = re.sub(r'^```\s*', '', resp_text)
-                resp_text = re.sub(r'\s*```$', '', resp_text)
+            model_ia = genai.GenerativeModel(
+                'gemini-flash-lite-latest',
+                generation_config={
+                    "max_output_tokens": 1024,
+                    "temperature": 0.0,
+                    "response_mime_type": "application/json"
+                }
+            )
+            resp = model_ia.generate_content(gemini_prompt)
+            resp_text = resp.text.strip()
+            resp_text = re.sub(r'^```json\s*', '', resp_text, flags=re.IGNORECASE)
+            resp_text = re.sub(r'^```\s*', '', resp_text)
+            resp_text = re.sub(r'\s*```$', '', resp_text)
 
-                parsed = json.loads(resp_text)
-                criterio = parsed.get("criterio", f"Resultados para: '{prompt_usuario}'")
-                dnis = [str(d).strip() for d in parsed.get("dnis_seleccionados", [])]
+            parsed = json.loads(resp_text)
+            criterio = parsed.get("criterio", f"Resultados para: '{prompt_usuario}'")
+            dnis = [str(d).strip() for d in parsed.get("dnis_seleccionados", [])]
 
-                if dnis:
-                    dnis_set = set(dnis)
-                    clientes_by_dni = {c['dni']: c for c in clientes}
-                    filtrados = [clientes_by_dni[d] for d in dnis if d in clientes_by_dni]
-                    for c in clientes:
-                        if c['dni'] in dnis_set and c not in filtrados:
-                            filtrados.append(c)
-                else:
-                    criterio = f"No se encontraron clientes que coincidan exactamente con: '{prompt_usuario}'"
-                    filtrados = []
-            except Exception as e:
-                print(f"[ERROR Gemini Segmentación]: {e}")
-                filtrados = [c for c in clientes if query_lower in c['cliente'].lower() or query_lower in c['plato_favorito'].lower()]
-                criterio = f"Coincidencias encontradas para: '{prompt_usuario}'"
+            if dnis:
+                dnis_set = set(dnis)
+                clientes_by_dni = {str(c['dni']): c for c in clientes}
+                filtrados = [clientes_by_dni[d] for d in dnis if d in clientes_by_dni]
+                for c in clientes:
+                    if str(c['dni']) in dnis_set and c not in filtrados:
+                        filtrados.append(c)
+            else:
+                criterio = parsed.get("criterio") or f"No se encontraron clientes que coincidan exactamente con: '{prompt_usuario}'"
+                filtrados = []
+        except Exception as e:
+            print(f"[ERROR Gemini Segmentación]: {e}")
+            query_lower = prompt_usuario.lower()
+            filtrados = [c for c in clientes if query_lower in c['cliente'].lower() or query_lower in c['plato_favorito'].lower()]
+            criterio = f"Coincidencias encontradas para: '{prompt_usuario}' (modo respaldo)"
 
     return jsonify({
         "success": True,
