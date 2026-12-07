@@ -345,20 +345,20 @@
             font-weight: 500;
         }
 
-        /* Terms and Conditions Checkbox */
+        /* Terms / Privacy Consent Block (BentoBox) */
         .terms-container {
-            margin-top: 18px;
+            margin-top: 20px;
             margin-bottom: 18px;
-            padding: 14px 16px;
+            padding: 16px 18px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
+            border-radius: 14px;
             transition: border-color 0.25s ease, background 0.25s ease;
         }
 
         .terms-container:hover {
-            border-color: rgba(212, 175, 55, 0.45);
-            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.4);
+            background: rgba(212, 175, 55, 0.04);
         }
 
         .terms-label {
@@ -367,9 +367,27 @@
             gap: 12px;
             cursor: pointer;
             font-size: 0.85rem;
-            color: #d4d4d4;
-            line-height: 1.5;
+            color: #e4e4e4;
+            line-height: 1.55;
             user-select: none;
+        }
+
+        .terms-optional-tag {
+            display: block;
+            margin-top: 4px;
+            margin-left: 32px;
+            font-size: 0.78rem;
+            color: #9e9e9e;
+            font-weight: 500;
+        }
+
+        .terms-legal-notice {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.78rem;
+            color: #a8a8a8;
+            line-height: 1.55;
         }
 
         .terms-checkbox {
@@ -380,7 +398,7 @@
             min-width: 20px;
             margin-top: 2px;
             border: 2px solid rgba(212, 175, 55, 0.65);
-            border-radius: 6px;
+            border-radius: 5px;
             background: rgba(0, 0, 0, 0.45);
             cursor: pointer;
             position: relative;
@@ -633,19 +651,25 @@
                         </div>
                     </div>
 
-                    <!-- Aceptación de Términos y Condiciones -->
+                    <!-- Autorización opcional de comunicaciones y Aviso de Privacidad -->
                     <div class="terms-container">
-                        <label class="terms-label" for="aceptarTerminos">
-                            <input type="checkbox" id="aceptarTerminos" name="aceptar_terminos" value="si" class="terms-checkbox" required>
+                        <label class="terms-label" for="aceptarComunicaciones">
+                            <input type="checkbox" id="aceptarComunicaciones" name="autoriza_comunicaciones" value="si" class="terms-checkbox">
                             <span>
-                                He leído y acepto los
-                                <a href="/terminos" target="_blank" rel="noopener noreferrer" class="terms-link" onclick="event.stopPropagation();">Términos y Condiciones y Política de Privacidad</a>
-                                del Club BentoBox.
+                                Autorizo a <strong>BentoBox</strong> a analizar mis preferencias y hábitos de consumo para personalizar y enviarme promociones, descuentos, novedades y otras comunicaciones comerciales por correo electrónico y WhatsApp, conforme al
+                                <a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer" class="terms-link" onclick="event.stopPropagation();">Aviso de Privacidad</a>. Podré retirar mi autorización en cualquier momento.
                             </span>
                         </label>
+                        <span class="terms-optional-tag">Opcional</span>
+
+                        <p class="terms-legal-notice">
+                            Al presionar «Registrar consumo», declaro haber leído el
+                            <a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer" class="terms-link">Aviso de Privacidad</a>
+                            y autorizo a <strong>BentoBox</strong> a tratar mis datos personales para registrar mis consumos y gestionar los beneficios asociados.
+                        </p>
                     </div>
 
-                    <button type="submit" class="btn-submit" id="btnSubmit">ENVIAR BOLETA Y ACTIVAR</button>
+                    <button type="submit" class="btn-submit" id="btnSubmit">REGISTRAR CONSUMO</button>
                 </form>
             </div>
 
@@ -764,13 +788,6 @@
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-
-            const terminosCheckbox = document.getElementById('aceptarTerminos');
-            if (terminosCheckbox && !terminosCheckbox.checked) {
-                alert('Por favor acepta los Términos y Condiciones antes de enviar tu boleta.');
-                terminosCheckbox.focus();
-                return;
-            }
             
             // Loading state
             const originalText = btnSubmit.innerHTML;

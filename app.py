@@ -231,6 +231,7 @@ def bentobox_landing():
     return send_from_directory('landing_page', 'index.html')
 
 @app.route('/terminos')
+@app.route('/aviso-de-privacidad')
 def terminos():
     return send_from_directory('landing_page', 'terminos.html')
 

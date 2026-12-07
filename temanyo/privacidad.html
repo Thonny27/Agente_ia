@@ -10,14 +10,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/temanyo-assets/css/styles.css" />
   <style>
-    .legal-wrap { padding: 64px 0 88px; background: var(--surface); min-height: calc(100vh - 180px); }
-    .legal-card { max-width: 840px; margin: 0 auto; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 48px; box-shadow: var(--shadow-sm); }
-    .legal-card h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: 10px; }
-    .legal-meta { font-size: 0.875rem; color: var(--text-muted); padding-bottom: 22px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
-    .legal-card h2 { font-size: 1.25rem; margin-top: 28px; margin-bottom: 10px; }
-    .legal-card p, .legal-card li { font-size: 0.96rem; line-height: 1.72; color: var(--text-secondary); margin-bottom: 12px; }
-    .legal-card ul { margin: 8px 0 16px 22px; }
-    .legal-actions { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap; }
+    .legal-wrap { padding: 56px 0 88px; background: var(--surface); min-height: calc(100vh - 160px); }
+    .legal-card { max-width: 880px; margin: 0 auto; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 48px 52px; box-shadow: var(--shadow-sm); }
+    .legal-card h1 { font-size: clamp(1.75rem, 3vw, 2.3rem); margin-bottom: 10px; color: var(--brand-navy); }
+    .legal-meta { font-size: 0.88rem; color: var(--text-muted); padding-bottom: 20px; margin-bottom: 26px; border-bottom: 1px solid var(--border); }
+    .legal-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+    .legal-tab { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--surface); color: var(--brand-navy); border: 1px solid var(--border-strong); transition: all 0.2s; }
+    .legal-tab:hover, .legal-tab--active { background: var(--brand-navy); color: var(--white); border-color: var(--brand-navy); }
+    .legal-divider { margin: 48px 0 36px; border: 0; border-top: 2px solid var(--border); }
+    .legal-part-title { font-size: clamp(1.5rem, 2.5vw, 1.95rem); color: var(--brand-navy); margin-bottom: 8px; }
+    .legal-card h2 { font-size: 1.2rem; margin-top: 28px; margin-bottom: 10px; color: var(--brand-navy); }
+    .legal-card h3 { font-size: 1.04rem; margin-top: 20px; margin-bottom: 8px; color: var(--brand-indigo); font-weight: 700; }
+    .legal-card p, .legal-card li { font-size: 0.95rem; line-height: 1.74; color: var(--text-secondary); margin-bottom: 12px; }
+    .legal-card ul { margin: 8px 0 16px 24px; }
+    .legal-card li { margin-bottom: 7px; }
+    .legal-card strong { color: var(--brand-navy); font-weight: 600; }
+    .legal-actions { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap; }
     @media (max-width: 640px) { .legal-card { padding: 28px 20px; } }
   </style>
 </head>
@@ -36,45 +44,238 @@
   <main class="legal-wrap">
     <div class="container">
       <article class="legal-card">
-        <div class="eyebrow"><span class="eyebrow-dot"></span>Legal & Privacidad</div>
-        <h1>Política de Privacidad</h1>
-        <div class="legal-meta">Última actualización: Diciembre 2026 • Temanyo CRM e Inteligencia Comercial</div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>Legal & Protección de Datos</div>
+        <h1>Política de Privacidad – Temanyo</h1>
+        <div class="legal-meta">1. Disposiciones generales • Imagea Identidad Digital EIRL (Temanyo)</div>
 
-        <p>
-          En <strong>Temanyo</strong> valoramos y protegemos la privacidad de los comercios aliados, solicitantes de demostración y usuarios finales. La presente Política de Privacidad explica cómo recopilamos, almacenamos, procesamos y resguardamos los datos personales de conformidad con la <strong>Ley N° 29733 (Ley de Protección de Datos Personales del Perú)</strong> y su Reglamento.
-        </p>
-
-        <h2>1. Información que recopilamos</h2>
-        <ul>
-          <li><strong>Datos de contacto comercial:</strong> nombre y apellido, nombre del negocio, rubro comercial, correo electrónico, teléfono/WhatsApp y mensajes enviados a través de nuestro formulario de solicitud de demo.</li>
-          <li><strong>Datos gestionados por comercios clientes:</strong> cada negocio que utiliza la plataforma Temanyo administra su propia base de datos de consumidores finales, quienes otorgan su consentimiento explícito al completar el formulario del comercio correspondiente.</li>
-        </ul>
-
-        <h2>2. Finalidad del tratamiento</h2>
-        <ul>
-          <li>Atender solicitudes de información, demostraciones personalizadas y soporte comercial.</li>
-          <li>Proveer, mantener y mejorar los servicios tecnológicos de CRM, lectura automatizada de boletas, segmentación y analítica comercial para cada comercio cliente.</li>
-          <li>Cumplir con obligaciones legales y de seguridad de la información.</li>
-        </ul>
-
-        <h2>3. Propiedad y confidencialidad de la información</h2>
-        <p>
-          Cada comercio cliente conserva el control y la titularidad de su propia base de datos recopilada en la plataforma, pudiendo consultarla y exportarla libremente. <strong>Temanyo no vende, alquila ni comparte la información de tus clientes con terceros ni con otros comercios.</strong>
-        </p>
-
-        <h2>4. Seguridad de los datos</h2>
-        <p>
-          Implementamos medidas técnicas, administrativas y organizativas razonables para proteger los datos contra pérdida, alteración, acceso no autorizado o divulgación indebida en nuestros servidores centralizados.
-        </p>
-
-        <h2>5. Derechos ARCO y contacto</h2>
-        <p>
-          Cualquier titular de datos personales puede ejercer sus derechos de Acceso, Rectificación, Cancelación y Oposición (ARCO) o solicitar la revocación de su consentimiento escribiendo a <strong>contacto@temanyo.com</strong>.
-        </p>
+<p>Temanyo, marca operada por Imagea Identidad Digital EIRL, identificada con RUC N.º 20609886731, reconoce la importancia de la privacidad y la protección de los datos personales de sus usuarios y de los consumidores de los establecimientos que utilizan su plataforma.</p>
+<p>La presente Política de Privacidad establece las condiciones bajo las cuales Temanyo recopila, almacena, procesa, utiliza, protege y, cuando corresponda, comparte datos personales en el marco de la prestación de sus servicios.</p>
+<p>El tratamiento de datos personales se realiza de conformidad con la Ley N.º 29733, Ley de Protección de Datos Personales, su Reglamento aprobado mediante Decreto Supremo N.º 016-2024-JUS y demás disposiciones aplicables de la legislación peruana.</p>
+<h2>2. Alcance de la Política de Privacidad</h2>
+<p>La presente política se aplica a:</p>
+<ul>
+  <li>Visitantes del sitio web de Temanyo.</li>
+  <li>Usuarios registrados en la plataforma.</li>
+  <li>Representantes y colaboradores de los establecimientos comerciales que contratan los servicios de Temanyo.</li>
+  <li>Potenciales clientes que soliciten información sobre sus servicios.</li>
+  <li>Consumidores cuyos datos personales sean tratados mediante las herramientas tecnológicas de Temanyo.</li>
+</ul>
+<p>Cuando Temanyo procese datos personales por cuenta de un establecimiento comercial, dicho tratamiento estará sujeto adicionalmente a las condiciones de privacidad informadas por el establecimiento correspondiente.</p>
+<h2>3. Responsabilidad sobre el tratamiento de datos personales</h2>
+<p>Temanyo actúa como responsable del tratamiento de los datos personales que recopila directamente para la administración de su plataforma, la gestión de sus relaciones comerciales y la prestación de sus servicios.</p>
+<p>Respecto de los datos personales recopilados por los establecimientos comerciales mediante las herramientas de Temanyo, dichos establecimientos actuarán, por regla general, como responsables del tratamiento o titulares de sus respectivos bancos de datos personales.</p>
+<p>En estos casos, Temanyo actuará como encargado del tratamiento, proporcionando la infraestructura tecnológica necesaria para procesar, almacenar, organizar y administrar la información conforme a las instrucciones lícitas de cada establecimiento.</p>
+<p>Temanyo no adquiere derechos de propiedad sobre los datos personales de los consumidores por el hecho de procesarlos o almacenarlos en su plataforma.</p>
+<h2>4. Datos personales que recopilamos</h2>
+<p>Dependiendo de la naturaleza de los servicios utilizados y de la interacción con la plataforma, Temanyo podrá tratar las siguientes categorías de información:</p>
+<h3>4.1. Datos de usuarios y clientes comerciales</h3>
+<ul>
+  <li>Nombres y apellidos.</li>
+  <li>Correo electrónico.</li>
+  <li>Número de teléfono.</li>
+  <li>Documento de identidad, cuando resulte necesario.</li>
+  <li>Información de la empresa o establecimiento comercial.</li>
+  <li>Cargo o función dentro de la organización.</li>
+  <li>Datos de facturación.</li>
+  <li>Información relacionada con la contratación y utilización de los servicios.</li>
+  <li>Historial de comunicaciones y solicitudes de soporte.</li>
+</ul>
+<h3>4.2. Datos de consumidores de los establecimientos</h3>
+<ul>
+  <li>Nombres y apellidos.</li>
+  <li>Correo electrónico.</li>
+  <li>Número de teléfono.</li>
+  <li>Fecha de nacimiento, cuando corresponda.</li>
+  <li>Información relacionada con compras y consumos.</li>
+  <li>Imágenes de boletas o comprobantes de compra.</li>
+  <li>Productos o servicios adquiridos.</li>
+  <li>Importes, fechas y frecuencia de consumo.</li>
+  <li>Respuestas a encuestas de satisfacción.</li>
+  <li>Preferencias e intereses de consumo.</li>
+  <li>Participación en promociones y programas de fidelización.</li>
+  <li>Registros de consentimiento para el tratamiento de datos personales y el envío de comunicaciones comerciales.</li>
+</ul>
+<h3>4.3. Datos técnicos y de navegación</h3>
+<ul>
+  <li>Dirección IP.</li>
+  <li>Tipo de dispositivo y navegador.</li>
+  <li>Sistema operativo.</li>
+  <li>Fecha y hora de acceso.</li>
+  <li>Interacciones con el sitio web y la plataforma.</li>
+  <li>Información obtenida mediante cookies y tecnologías similares.</li>
+</ul>
+<p>Temanyo procurará limitar la recopilación y el tratamiento de datos personales a aquellos que resulten necesarios para las finalidades informadas.</p>
+<h2>5. Medios de recopilación de información</h2>
+<p>Los datos personales podrán ser recopilados a través de:</p>
+<ul>
+  <li>Formularios de registro y contacto.</li>
+  <li>Formularios accesibles mediante códigos QR.</li>
+  <li>Carga de imágenes de boletas y comprobantes de compra.</li>
+  <li>Encuestas y formularios digitales.</li>
+  <li>Participación en promociones y programas de fidelización.</li>
+  <li>Interacciones con el sitio web y la plataforma.</li>
+  <li>Comunicaciones por correo electrónico, WhatsApp u otros canales habilitados.</li>
+  <li>Bases de datos incorporadas legítimamente por los establecimientos comerciales.</li>
+  <li>Cookies y otras tecnologías de navegación.</li>
+</ul>
+<p>Los establecimientos que incorporen información obtenida previamente serán responsables de verificar que cuentan con las autorizaciones y condiciones legales necesarias para su tratamiento.</p>
+<h2>6. Finalidades del tratamiento de datos personales</h2>
+<h3>6.1. Finalidades propias de Temanyo</h3>
+<p>Temanyo podrá utilizar los datos personales respecto de los cuales actúa como responsable del tratamiento para:</p>
+<ul>
+  <li>Crear, administrar y autenticar cuentas de usuario.</li>
+  <li>Gestionar la contratación y prestación de sus servicios.</li>
+  <li>Procesar pagos y gestionar la facturación.</li>
+  <li>Brindar asistencia técnica y atención al cliente.</li>
+  <li>Atender consultas, solicitudes y reclamos.</li>
+  <li>Comunicar cambios relacionados con los servicios contratados.</li>
+  <li>Mantener la seguridad y el funcionamiento de la plataforma.</li>
+  <li>Prevenir fraudes, accesos no autorizados y actividades ilícitas.</li>
+  <li>Analizar y mejorar la experiencia de uso de la plataforma.</li>
+  <li>Cumplir obligaciones legales, administrativas y contractuales.</li>
+</ul>
+<p>Adicionalmente, cuando cuente con el consentimiento correspondiente, Temanyo podrá enviar información comercial sobre sus propios productos, servicios, novedades y promociones.</p>
+<h3>6.2. Finalidades relacionadas con los establecimientos comerciales</h3>
+<p>Temanyo podrá procesar datos personales por cuenta de los establecimientos comerciales para:</p>
+<ul>
+  <li>Crear y administrar sus bases de datos de consumidores.</li>
+  <li>Registrar y organizar información relacionada con compras y consumos.</li>
+  <li>Procesar información contenida en comprobantes de compra.</li>
+  <li>Generar estadísticas e indicadores comerciales.</li>
+  <li>Identificar patrones, preferencias y hábitos de consumo.</li>
+  <li>Segmentar consumidores para la implementación de estrategias comerciales.</li>
+  <li>Gestionar campañas de marketing y comunicaciones comerciales autorizadas.</li>
+  <li>Implementar programas de fidelización, promociones y recompensas.</li>
+  <li>Realizar encuestas de satisfacción.</li>
+  <li>Facilitar la recopilación de opiniones y reseñas.</li>
+  <li>Mejorar el conocimiento de los consumidores y la calidad de los servicios ofrecidos por los establecimientos.</li>
+</ul>
+<p>Estas finalidades estarán sujetas a las condiciones informadas por cada establecimiento y a las autorizaciones otorgadas por los titulares de los datos personales, cuando resulten legalmente exigibles.</p>
+<h2>7. Consentimiento y carácter facultativo de los datos</h2>
+<p>Cuando el consentimiento constituya el fundamento legal del tratamiento, este deberá ser otorgado de manera libre, previa, expresa, informada e inequívoca.</p>
+<p>El titular podrá otorgar su consentimiento mediante formularios electrónicos, casillas de aceptación u otros mecanismos habilitados que permitan acreditar su manifestación de voluntad.</p>
+<p>Los formularios identificarán qué información es obligatoria y cuál es facultativa.</p>
+<p>La negativa a proporcionar datos indispensables para una funcionalidad podrá impedir el acceso a dicha funcionalidad. Sin embargo, la negativa a autorizar finalidades adicionales, como el envío de publicidad, no impedirá el acceso a servicios que no dependan de dicho tratamiento.</p>
+<p>El consentimiento podrá ser revocado en cualquier momento, sin afectar la licitud del tratamiento efectuado con anterioridad a su revocación.</p>
+<p>La lectura o aceptación de la presente Política de Privacidad no constituye, por sí sola, una autorización para recibir comunicaciones comerciales.</p>
+<h2>8. Comunicaciones comerciales y publicidad</h2>
+<p>Los establecimientos comerciales podrán utilizar Temanyo para enviar promociones, novedades, descuentos, beneficios y otras comunicaciones a sus consumidores mediante los canales habilitados.</p>
+<p>El envío de comunicaciones comerciales estará sujeto al consentimiento previo del destinatario y a las demás exigencias establecidas por la legislación aplicable.</p>
+<p>Los titulares de los datos personales podrán solicitar en cualquier momento dejar de recibir comunicaciones comerciales mediante los mecanismos de cancelación de suscripción habilitados o comunicándose con el establecimiento correspondiente.</p>
+<p>Temanyo facilitará la gestión de estas solicitudes dentro del alcance de sus servicios.</p>
+<p>Temanyo no utilizará las bases de datos de los consumidores de los establecimientos para enviar publicidad propia sin contar con una autorización independiente y legalmente válida.</p>
+<h2>9. Procesamiento automatizado y elaboración de perfiles</h2>
+<p>Temanyo podrá utilizar sistemas automatizados, incluyendo tecnologías de inteligencia artificial, para extraer, organizar, clasificar y analizar información relacionada con los consumidores y sus transacciones comerciales.</p>
+<p>Estos procesos podrán permitir a los establecimientos identificar patrones de consumo, frecuencia de compra, preferencias, niveles de gasto y otros indicadores relevantes para la gestión comercial.</p>
+<p>La elaboración de perfiles podrá utilizarse para segmentar consumidores y personalizar comunicaciones, promociones y beneficios, siempre que exista una base legal que permita dicho tratamiento.</p>
+<p>Los titulares serán informados sobre la existencia y las consecuencias de los tratamientos automatizados que les resulten aplicables y podrán ejercer los derechos reconocidos por la legislación vigente.</p>
+<p>Cuando se adopten decisiones exclusivamente automatizadas que produzcan efectos jurídicos o afecten significativamente a una persona, deberán aplicarse las garantías y condiciones previstas por la normativa de protección de datos personales.</p>
+<h2>10. Confidencialidad y uso de la información</h2>
+<p>Temanyo se compromete a mantener la confidencialidad de los datos personales y de la información comercial administrada mediante su plataforma.</p>
+<p>Los datos personales de los consumidores serán procesados por cuenta del establecimiento que los haya recopilado o incorporado legítimamente.</p>
+<p>Temanyo no venderá, alquilará ni comercializará las bases de datos personales de los establecimientos.</p>
+<p>Asimismo, Temanyo no compartirá dichas bases de datos con otros establecimientos para finalidades comerciales ajenas a aquellas autorizadas por sus titulares.</p>
+<p>La información personal no será utilizada para entrenar modelos de inteligencia artificial con finalidades propias de Temanyo o de sus proveedores sin contar con una base legal específica que autorice dicho tratamiento.</p>
+<h2>11. Proveedores y transferencia de datos personales</h2>
+<p>Para la adecuada prestación de sus servicios, Temanyo podrá recurrir a proveedores especializados en:</p>
+<ul>
+  <li>Infraestructura tecnológica y alojamiento de servidores.</li>
+  <li>Almacenamiento de información en la nube.</li>
+  <li>Procesamiento automatizado de documentos.</li>
+  <li>Servicios de inteligencia artificial.</li>
+  <li>Correo electrónico y mensajería.</li>
+  <li>Procesamiento de pagos.</li>
+  <li>Seguridad informática.</li>
+  <li>Análisis tecnológico y soporte.</li>
+</ul>
+<p>Los proveedores que actúen como encargados o subencargados del tratamiento deberán procesar la información conforme a las autorizaciones, instrucciones y obligaciones de confidencialidad y seguridad correspondientes.</p>
+<p>Cuando se realicen transferencias internacionales de datos personales, Temanyo adoptará las garantías exigidas por la legislación aplicable.</p>
+<p>Asimismo, Temanyo podrá proporcionar información a las autoridades competentes cuando exista una obligación legal o un requerimiento debidamente sustentado.</p>
+<h2>12. Bancos de datos personales</h2>
+<p>Los datos personales respecto de los cuales Temanyo actúa como responsable del tratamiento serán almacenados en los bancos de datos personales correspondientes:</p>
+<ul>
+  <li><strong>Usuarios y clientes comerciales</strong></li>
+  <li><strong>Potenciales clientes y contactos comerciales</strong></li>
+  <li><strong>Otros bancos de datos aplicables</strong></li>
+</ul>
+<p>Los bancos de datos personales administrados por los establecimientos comerciales serán responsabilidad de sus respectivos titulares, incluyendo el cumplimiento de las obligaciones de inscripción ante el Registro Nacional de Protección de Datos Personales que resulten aplicables.</p>
+<p>El almacenamiento tecnológico de dichos bancos de datos en Temanyo no modifica por sí mismo la condición del establecimiento como responsable del tratamiento.</p>
+<h2>13. Conservación de los datos personales</h2>
+<p>Los datos personales serán conservados durante los plazos necesarios para cumplir las finalidades que justificaron su recopilación y las obligaciones legales y contractuales correspondientes.</p>
+<p>Los períodos de conservación aplicables serán:</p>
+<ul>
+  <li><strong>Datos de usuarios y clientes comerciales:</strong> durante la relación contractual y por 10 años después de su finalización.</li>
+  <li><strong>Datos de potenciales clientes:</strong> durante 5 años.</li>
+  <li><strong>Datos de facturación:</strong> durante los períodos de conservación exigidos por la legislación aplicable.</li>
+  <li><strong>Datos técnicos y registros de seguridad:</strong> durante 10 años.</li>
+  <li><strong>Imágenes de comprobantes de compra:</strong> durante 5 años.</li>
+</ul>
+<p>Respecto de los datos personales tratados por cuenta de los establecimientos comerciales, la conservación estará determinada por las instrucciones lícitas de cada establecimiento y las obligaciones legales correspondientes.</p>
+<p>Una vez finalizada la prestación del servicio, Temanyo procederá a devolver, eliminar o anonimizar los datos personales según corresponda, respetando los límites legales aplicables al tratamiento por encargo.</p>
+<h2>14. Seguridad de la información</h2>
+<p>Temanyo adoptará medidas técnicas, organizativas y legales adecuadas para proteger los datos personales contra accesos no autorizados, pérdidas, alteraciones, destrucción, divulgación o tratamientos indebidos.</p>
+<p>Estas medidas estarán orientadas a garantizar:</p>
+<ul>
+  <li>La confidencialidad, integridad y disponibilidad de la información.</li>
+  <li>El control de accesos y permisos.</li>
+  <li>La protección de las credenciales de usuario.</li>
+  <li>La gestión segura de la infraestructura tecnológica.</li>
+  <li>La prevención y detección de incidentes de seguridad.</li>
+  <li>La recuperación de información ante incidentes técnicos.</li>
+  <li>El cumplimiento de las obligaciones de confidencialidad por parte del personal autorizado.</li>
+</ul>
+<p>En caso de producirse un incidente de seguridad que afecte datos personales, Temanyo adoptará las medidas de respuesta y mitigación correspondientes, realizando las notificaciones exigidas por la legislación aplicable.</p>
+<h2>15. Información estadística y anonimización</h2>
+<p>Temanyo podrá generar información estadística y agregada a partir del uso de su plataforma, dentro del alcance de las finalidades autorizadas y de las instrucciones aplicables.</p>
+<p>Cuando dicha información sea utilizada para finalidades propias de análisis, investigación o mejora de la plataforma, deberá encontrarse debidamente anonimizada, de manera que no permita identificar directa o indirectamente a las personas a las que corresponde.</p>
+<p>La información que pueda ser vinculada nuevamente con una persona identificada o identificable continuará siendo tratada como dato personal y estará sujeta a las garantías establecidas en la presente política y en la legislación vigente.</p>
+<h2>16. Cookies y tecnologías similares</h2>
+<p>El sitio web y la plataforma de Temanyo podrán utilizar cookies y tecnologías similares para facilitar la navegación, mantener sesiones de usuario, recordar preferencias, proteger la seguridad de los servicios y analizar su funcionamiento.</p>
+<p>Las cookies no indispensables que se utilicen para finalidades analíticas, publicitarias o de seguimiento estarán sujetas a los mecanismos de información y consentimiento que resulten aplicables.</p>
+<p>Los usuarios podrán administrar sus preferencias mediante las herramientas habilitadas en el sitio web y la configuración de sus respectivos navegadores.</p>
+<p>Para mayor información, el usuario podrá consultar la Política de Cookies de Temanyo.</p>
+<h2>17. Derechos de los titulares de datos personales</h2>
+<p>De conformidad con la legislación peruana, los titulares de los datos personales podrán ejercer los siguientes derechos:</p>
+<ul>
+  <li><strong>Información:</strong> conocer las condiciones bajo las cuales se realiza el tratamiento de sus datos personales.</li>
+  <li><strong>Acceso:</strong> conocer qué datos personales se encuentran registrados y cómo son utilizados.</li>
+  <li><strong>Rectificación:</strong> solicitar la actualización o corrección de información inexacta, incompleta o desactualizada.</li>
+  <li><strong>Cancelación o supresión:</strong> solicitar la eliminación de sus datos personales cuando corresponda.</li>
+  <li><strong>Oposición:</strong> oponerse al tratamiento de sus datos personales en los supuestos previstos por la legislación.</li>
+  <li><strong>Revocación del consentimiento:</strong> retirar las autorizaciones previamente otorgadas.</li>
+  <li><strong>Portabilidad:</strong> solicitar la entrega o transmisión de sus datos personales en los supuestos legalmente aplicables.</li>
+  <li><strong>Tratamiento objetivo:</strong> ejercer las garantías correspondientes frente a determinadas decisiones basadas en tratamientos automatizados.</li>
+</ul>
+<p>Para ejercer estos derechos respecto de los datos personales bajo responsabilidad de Temanyo, el titular podrá enviar una solicitud al correo electrónico info@imagea.com.pe o presentarla en Los Nogales 319, San Isidro.</p>
+<p>La solicitud deberá contener la información necesaria para acreditar la identidad del solicitante, identificar el derecho que desea ejercer y facilitar su atención.</p>
+<p>Temanyo atenderá las solicitudes dentro de los plazos establecidos por la normativa vigente.</p>
+<p>Cuando la solicitud corresponda a datos personales tratados por cuenta de un establecimiento comercial, Temanyo facilitará su canalización al establecimiento responsable y colaborará en su atención conforme a las obligaciones aplicables.</p>
+<p>El titular también podrá acudir ante la Autoridad Nacional de Protección de Datos Personales cuando considere que sus derechos han sido vulnerados.</p>
+<h2>18. Datos personales de menores de edad</h2>
+<p>Los servicios de contratación y administración de cuentas de Temanyo están dirigidos a personas mayores de edad.</p>
+<p>El tratamiento de datos personales de niños, niñas y adolescentes mediante las herramientas de los establecimientos comerciales deberá cumplir las condiciones especiales y autorizaciones exigidas por la legislación vigente, atendiendo al interés superior del menor.</p>
+<p>Cuando Temanyo identifique un tratamiento de datos personales de menores que no cumpla las condiciones legales correspondientes, adoptará las medidas necesarias para corregir o detener dicho tratamiento.</p>
+<h2>19. Enlaces y servicios externos</h2>
+<p>El sitio web y la plataforma de Temanyo podrán contener enlaces o integraciones con sitios web, aplicaciones y servicios administrados por terceros.</p>
+<p>El tratamiento de datos personales realizado por dichos terceros para sus propias finalidades estará sujeto a sus respectivas políticas de privacidad.</p>
+<p>Temanyo no será responsable de las prácticas de privacidad independientes de dichos terceros, sin perjuicio de las obligaciones que le correspondan respecto de los proveedores que actúen por su cuenta.</p>
+<h2>20. Modificaciones de la Política de Privacidad</h2>
+<p>Temanyo podrá actualizar la presente Política de Privacidad para adaptarla a modificaciones legales, tecnológicas, operativas o comerciales.</p>
+<p>Las actualizaciones serán publicadas en el sitio web, indicando la fecha de su última modificación.</p>
+<p>Cuando las modificaciones impliquen nuevas finalidades o cambios sustanciales en las condiciones del tratamiento de datos personales, Temanyo informará a los titulares y solicitará un nuevo consentimiento cuando resulte necesario conforme a la legislación aplicable.</p>
+<h2>21. Información de contacto</h2>
+<p>Para consultas, solicitudes o comunicaciones relacionadas con la protección de datos personales y la presente Política de Privacidad, los titulares podrán contactar a Temanyo a través de los siguientes canales:</p>
+<p><strong>Nombre comercial:</strong> Temanyo</p>
+<p><strong>Razón social:</strong> Imagea Identidad Digital EIRL</p>
+<p><strong>RUC:</strong> 20609886731</p>
+<p><strong>Domicilio legal:</strong> Los Nogales 319, San Isidro</p>
+<p><strong>Correo electrónico de protección de datos personales:</strong> info@imagea.com.pe</p>
+<p><strong>Sitio web:</strong> Temanyo.com</p>
+<p><strong>Oficial de Datos Personales o representante, cuando corresponda:</strong> Anthony Alarcón</p>
 
         <div class="legal-actions">
           <a href="/" class="btn btn--primary">← Volver a Temanyo</a>
-          <a href="/terminos-temanyo" class="btn btn--secondary">Ver Términos y Condiciones</a>
+          <a href="/terminos-temanyo" class="btn btn--secondary">Ver Términos y Condiciones completos</a>
         </div>
       </article>
     </div>
