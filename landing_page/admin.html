@@ -100,15 +100,38 @@
             background-color: var(--border-strong);
         }
 
-        /* Badge del Cliente Activo: BentoBox */
+        /* Badge del Cliente Activo + Carga de Logo */
         .client-workspace-badge {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 6px 14px;
+            gap: 12px;
+            padding: 6px 12px 6px 14px;
             border-radius: 10px;
             background: var(--surface);
             border: 1px solid var(--border);
+        }
+
+        .client-logo-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 32px;
+        }
+
+        .client-uploaded-logo {
+            max-height: 36px;
+            max-width: 150px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 4px;
+        }
+
+        .client-fallback-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .client-avatar {
@@ -158,6 +181,49 @@
 
         .client-wordmark span {
             color: var(--bento-red);
+        }
+
+        .btn-upload-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: 7px;
+            background: var(--white);
+            border: 1px dashed var(--border-strong);
+            color: var(--brand-indigo);
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-upload-logo:hover {
+            border-color: var(--brand-indigo);
+            border-style: solid;
+            background: rgba(95, 98, 253, 0.08);
+        }
+
+        .btn-remove-logo {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.72rem;
+            transition: all var(--transition);
+        }
+
+        .btn-remove-logo:hover {
+            color: var(--danger);
+            border-color: rgba(200, 30, 58, 0.35);
+            background: var(--danger-bg);
         }
 
         .navbar-actions {
@@ -1017,12 +1083,28 @@
 
             <div class="brand-divider" aria-hidden="true"></div>
 
-            <div class="client-workspace-badge" title="Cliente activo en la plataforma Temanyo">
-                <div class="client-avatar">B<span>B</span></div>
-                <div class="client-meta">
-                    <span class="client-meta-label">Cliente activo</span>
-                    <span class="client-wordmark">BENTO<span>BOX</span></span>
+            <div class="client-workspace-badge" title="Logo del cliente activo en Temanyo">
+                <div class="client-logo-display" id="clientLogoDisplay">
+                    <div class="client-fallback-wrap" id="clientFallbackLogo">
+                        <div class="client-avatar">B<span>B</span></div>
+                        <div class="client-meta">
+                            <span class="client-meta-label">Cliente</span>
+                            <span class="client-wordmark">BENTO<span>BOX</span></span>
+                        </div>
+                    </div>
+                    <img id="clientUploadedLogoImg" src="" alt="Logo del cliente" class="client-uploaded-logo" style="display: none;">
                 </div>
+
+                <input type="file" id="clientLogoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onchange="subirLogoCliente(this)">
+                <button type="button" class="btn-upload-logo" id="btnUploadLogo" onclick="document.getElementById('clientLogoInput').click()" title="Subir o cambiar el logo del cliente">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span id="btnUploadLogoText">Subir logo</span>
+                </button>
+                <button type="button" class="btn-remove-logo" id="btnRemoveLogo" onclick="eliminarLogoCliente()" title="Quitar logo personalizado">✕</button>
             </div>
         </div>
 
@@ -1042,23 +1124,6 @@
     <div class="admin-layout">
         <!-- Menú Lateral -->
         <aside class="sidebar">
-            <div class="sidebar-client-card">
-                <div class="sidebar-client-top">
-                    <span class="sidebar-client-pill">Cuenta Comercio</span>
-                    <span class="sidebar-client-status">Activo</span>
-                </div>
-                <div class="sidebar-client-name">BENTO<span>BOX</span></div>
-                <div class="sidebar-client-sub">Fusión Nikkei • Club de Fidelización</div>
-                <a href="/bentobox" target="_blank" class="sidebar-client-link">
-                    <span>Ver formulario QR</span>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                        <polyline points="15 3 21 3 21 9"></polyline>
-                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                </a>
-            </div>
-
             <div class="sidebar-title">Módulos</div>
 
             <button class="sidebar-btn active" id="btn-compras" onclick="switchSection('compras')">
@@ -1107,7 +1172,15 @@
             </button>
 
             <div class="sidebar-footer">
-                Impulsado por <strong>Temanyo CRM</strong>
+                <a href="/bentobox" target="_blank" class="sidebar-client-link" style="margin-top: 0; margin-bottom: 10px;">
+                    <span>Ver formulario QR</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                </a>
+                <div>Impulsado por <strong>Temanyo CRM</strong></div>
             </div>
         </aside>
 
@@ -1991,6 +2064,82 @@
             if (modal) modal.style.display = 'none';
         }
 
+        // ==========================================
+        // GESTIÓN DE LOGO DEL CLIENTE (NAVBAR)
+        // ==========================================
+        function aplicarVistaLogoCliente(logoUrl) {
+            const img = document.getElementById('clientUploadedLogoImg');
+            const fallback = document.getElementById('clientFallbackLogo');
+            const btnText = document.getElementById('btnUploadLogoText');
+            const btnRemove = document.getElementById('btnRemoveLogo');
+
+            if (logoUrl) {
+                img.src = logoUrl;
+                img.style.display = 'block';
+                fallback.style.display = 'none';
+                if (btnText) btnText.textContent = 'Cambiar logo';
+                if (btnRemove) btnRemove.style.display = 'inline-flex';
+            } else {
+                img.src = '';
+                img.style.display = 'none';
+                fallback.style.display = 'inline-flex';
+                if (btnText) btnText.textContent = 'Subir logo';
+                if (btnRemove) btnRemove.style.display = 'none';
+            }
+        }
+
+        async function cargarLogoCliente() {
+            try {
+                const res = await fetch('/api/client-logo');
+                if (!res.ok) return;
+                const data = await res.json();
+                aplicarVistaLogoCliente(data.logo_url || null);
+            } catch (err) {
+                console.error('Error cargando logo del cliente:', err);
+            }
+        }
+
+        async function subirLogoCliente(inputEl) {
+            if (!inputEl.files || !inputEl.files[0]) return;
+            const file = inputEl.files[0];
+            const btnText = document.getElementById('btnUploadLogoText');
+            const prevText = btnText ? btnText.textContent : 'Subir logo';
+            if (btnText) btnText.textContent = 'Subiendo...';
+
+            const fd = new FormData();
+            fd.append('logo', file);
+
+            try {
+                const res = await fetch('/api/client-logo', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    aplicarVistaLogoCliente(data.logo_url);
+                } else {
+                    alert(data.error || 'No se pudo subir el logo.');
+                    if (btnText) btnText.textContent = prevText;
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error de conexión al subir el logo.');
+                if (btnText) btnText.textContent = prevText;
+            } finally {
+                inputEl.value = '';
+            }
+        }
+
+        async function eliminarLogoCliente() {
+            if (!confirm('¿Deseas quitar el logo personalizado y volver al nombre del cliente?')) return;
+            try {
+                const res = await fetch('/api/client-logo', { method: 'DELETE' });
+                if (res.ok) {
+                    aplicarVistaLogoCliente(null);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        cargarLogoCliente();
         loadData();
         consultarServidorIA({ filtro_rapido: 'top_10_mes' });
     </script>

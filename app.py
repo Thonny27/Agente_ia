@@ -209,6 +209,107 @@ USUARIOS_SISTEMA = {
 
 SOLICITUDES_EXCEL = "solicitudes_demo.xlsx"
 CONTACTO_RATE_LIMIT = {}
+CLIENT_LOGOS_DIR = os.path.join('landing_page', 'uploads', 'logos')
+CLIENT_BRANDING_FILE = "client_branding.json"
+ALLOWED_LOGO_EXTS = {'.png', '.jpg', '.jpeg', '.webp', '.svg'}
+os.makedirs(CLIENT_LOGOS_DIR, exist_ok=True)
+
+def _get_active_client_key():
+    username = (session.get('username') or 'bentobox').lower().strip()
+    return 'bentobox' if username == 'admin' else username
+
+def _load_branding():
+    if os.path.exists(CLIENT_BRANDING_FILE):
+        try:
+            with open(CLIENT_BRANDING_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+def _save_branding(data):
+    with open(CLIENT_BRANDING_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+@app.route('/uploads/logos/<path:filename>')
+def serve_client_logo(filename):
+    return send_from_directory(CLIENT_LOGOS_DIR, filename)
+
+@app.route('/api/client-logo', methods=['GET', 'POST', 'DELETE'])
+def api_client_logo():
+    if not session.get('logged_in'):
+        return jsonify({"error": "No autorizado"}), 401
+
+    client_key = _get_active_client_key()
+    branding = _load_branding()
+
+    if request.method == 'GET':
+        info = branding.get(client_key, {})
+        logo_file = info.get('logo_file')
+        logo_url = None
+        if logo_file and os.path.exists(os.path.join(CLIENT_LOGOS_DIR, logo_file)):
+            logo_url = f"/uploads/logos/{logo_file}"
+        return jsonify({
+            "client_key": client_key,
+            "client_name": info.get('client_name', 'BentoBox' if client_key == 'bentobox' else client_key.title()),
+            "logo_url": logo_url
+        })
+
+    if request.method == 'DELETE':
+        info = branding.get(client_key, {})
+        old_file = info.get('logo_file')
+        if old_file:
+            old_path = os.path.join(CLIENT_LOGOS_DIR, old_file)
+            if os.path.exists(old_path):
+                try:
+                    os.remove(old_path)
+                except Exception:
+                    pass
+            info.pop('logo_file', None)
+            branding[client_key] = info
+            _save_branding(branding)
+        return jsonify({"success": True, "logo_url": None})
+
+    # POST: subir nuevo logo del cliente
+    file = request.files.get('logo')
+    if not file or not file.filename:
+        return jsonify({"error": "No se seleccionó ningún archivo de imagen."}), 400
+
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in ALLOWED_LOGO_EXTS:
+        return jsonify({"error": "Formato no permitido. Usa PNG, JPG, WEBP o SVG."}), 400
+
+    file_bytes = file.read()
+    if len(file_bytes) > 5 * 1024 * 1024:
+        return jsonify({"error": "El archivo supera el límite máximo de 5 MB."}), 400
+
+    # Eliminar logo anterior del cliente si existía
+    old_file = branding.get(client_key, {}).get('logo_file')
+    if old_file:
+        old_path = os.path.join(CLIENT_LOGOS_DIR, old_file)
+        if os.path.exists(old_path):
+            try:
+                os.remove(old_path)
+            except Exception:
+                pass
+
+    safe_key = re.sub(r'[^a-z0-9_-]', '', client_key) or 'cliente'
+    new_filename = f"{safe_key}_{int(time.time())}{ext}"
+    save_path = os.path.join(CLIENT_LOGOS_DIR, new_filename)
+    with open(save_path, 'wb') as out_f:
+        out_f.write(file_bytes)
+
+    branding[client_key] = {
+        "client_name": branding.get(client_key, {}).get('client_name', 'BentoBox' if client_key == 'bentobox' else client_key.title()),
+        "logo_file": new_filename
+    }
+    _save_branding(branding)
+
+    return jsonify({
+        "success": True,
+        "logo_url": f"/uploads/logos/{new_filename}",
+        "message": "Logo del cliente actualizado correctamente."
+    })
 
 @app.route('/')
 def index():
