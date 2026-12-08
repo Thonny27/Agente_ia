@@ -1,0 +1,11 @@
+:root {
+  --brand-navy: #011E5C;
+  --brand-indigo: #5F62FD;
+  --brand-violet: #742AFD;
+  --text-secondary: #526078;
+  --surface: #F4F6FA;
+  --white: #FFFFFF;
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --radius: 8px;
+}

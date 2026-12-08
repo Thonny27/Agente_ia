@@ -1,0 +1,6 @@
+TEMANYO — Entrega de identidad visual
+El PNG maestro es una copia binaria del logo aprobado. No se ha redibujado ni recoloreado. Los recortes conservan los píxeles originales y el fondo. No existe un vector maestro auténtico: no usar el patrón SVG como logo.
+Paleta digital propuesta a partir de muestras del raster: #011E5C, #5F62FD, #742AFD, #526078, #F4F6FA, #FFFFFF
+Fuentes complementarias: https://fonts.google.com/specimen/Manrope y https://fonts.google.com/specimen/Inter
+No se incluyen archivos de fuentes. No utilizar estas familias para reconstruir el logo.
+El manual contiene propuestas de aplicación, no capturas de un producto existente.
