@@ -43,12 +43,14 @@
             box-sizing: border-box;
         }
 
-        body {
+        html, body {
             font-family: var(--font-body);
             background-color: var(--surface);
             color: var(--text-secondary);
             margin: 0;
             padding: 0;
+            max-width: 100%;
+            overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -1041,33 +1043,502 @@
             padding: 28px 30px;
             width: 92%;
             max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
             box-shadow: var(--shadow-md);
         }
 
+        /* Fila de detalle controlada por clase (funciona en desktop y mobile cards) */
+        .details-row {
+            display: none;
+        }
+        .details-row.is-open {
+            display: table-row;
+        }
+
+        /* Elementos exclusivos de navegación móvil */
+        .mobile-menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--white);
+            color: var(--brand-navy);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .mobile-tabs-bar {
+            display: none;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+        }
+
+        .sidebar-mobile-header {
+            display: none;
+        }
+
+        .survey-row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .wsp-bubble {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        /* ==============================================================
+           RESPONSIVE TABLET & MOBILE (100% adaptado sin desfase)
+           ============================================================== */
         @media (max-width: 900px) {
             .navbar {
-                padding: 0 16px;
+                padding: 10px 14px;
                 height: auto;
-                min-height: 70px;
+                min-height: 60px;
                 flex-wrap: wrap;
                 gap: 10px;
-                padding-top: 10px;
-                padding-bottom: 10px;
             }
-            .admin-layout {
-                flex-direction: column;
+
+            .mobile-menu-btn {
+                display: inline-flex;
             }
-            .sidebar {
+
+            .navbar-brand-group {
                 width: 100%;
-                border-right: none;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            .navbar-top-left {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .temanyo-logo-img {
+                width: 122px;
+            }
+
+            .brand-divider {
+                display: none;
+            }
+
+            .client-workspace-badge {
+                width: 100%;
+                justify-content: space-between;
+                padding: 7px 10px 7px 12px;
+                gap: 8px;
+                order: 3;
+            }
+
+            .client-uploaded-logo {
+                max-height: 28px;
+                max-width: 120px;
+            }
+
+            .client-wordmark {
+                font-size: 0.92rem;
+            }
+
+            .navbar-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .btn-export,
+            .btn-logout {
+                width: 100%;
+                justify-content: center;
+                padding: 9px 12px;
+                font-size: 0.82rem;
+            }
+
+            /* Barra compacta de módulos en 1 toque */
+            .mobile-tabs-bar {
+                display: flex;
+                gap: 8px;
+                padding: 10px 14px;
+                background: var(--white);
+                border-bottom: 1px solid var(--border);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                position: sticky;
+                top: 0;
+                z-index: 90;
+            }
+
+            .mobile-tabs-bar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .mobile-tab-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 14px;
+                border-radius: 999px;
+                border: 1px solid var(--border-strong);
+                background: var(--surface);
+                color: var(--text-secondary);
+                font-family: var(--font-body);
+                font-size: 0.8rem;
+                font-weight: 600;
+                white-space: nowrap;
+                cursor: pointer;
+                flex-shrink: 0;
+                transition: all var(--transition);
+            }
+
+            .mobile-tab-btn.active {
+                background: var(--brand-navy);
+                color: var(--white);
+                border-color: var(--brand-navy);
+            }
+
+            .mobile-tab-btn .tab-ia-dot {
+                font-size: 0.65rem;
+                padding: 1px 6px;
+                border-radius: 999px;
+                background: var(--brand-indigo);
+                color: var(--white);
+                font-weight: 700;
+            }
+
+            /* Sidebar convertido en Drawer deslizable en móvil */
+            .sidebar-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(1, 30, 92, 0.45);
+                backdrop-filter: blur(3px);
+                z-index: 998;
+            }
+
+            .sidebar-backdrop.is-open {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 280px;
+                max-width: 84vw;
+                z-index: 999;
+                transform: translateX(-105%);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+                box-shadow: var(--shadow-md);
+                overflow-y: auto;
+            }
+
+            .sidebar.is-open {
+                transform: translateX(0);
+            }
+
+            .sidebar-mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 14px;
+                margin-bottom: 12px;
                 border-bottom: 1px solid var(--border);
             }
+
+            .sidebar-close-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 8px;
+                border: 1px solid var(--border-strong);
+                background: var(--surface);
+                color: var(--brand-navy);
+                font-size: 1rem;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .admin-layout {
+                display: block;
+                min-height: auto;
+            }
+
             .main-content {
                 max-width: 100%;
-                padding: 22px 16px;
+                width: 100%;
+                padding: 18px 14px 40px;
+                overflow-x: visible;
             }
+
+            h2 {
+                font-size: 1.32rem;
+                margin-bottom: 14px;
+            }
+
+            .section-top-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .kpi-card {
+                padding: 15px 14px;
+                border-radius: 12px;
+            }
+
+            .kpi-card h4 {
+                font-size: 0.68rem;
+                margin-bottom: 6px;
+            }
+
+            .kpi-card .kpi-value {
+                font-size: 1.35rem;
+            }
+
+            .ai-header-box {
+                padding: 18px 16px;
+                border-radius: 14px;
+            }
+
+            .ai-header-box::after {
+                opacity: 0.12;
+                width: 170px;
+            }
+
             .ai-search-bar {
                 flex-direction: column;
+                gap: 10px;
+            }
+
+            .ai-input {
+                width: 100%;
+                font-size: 0.9rem;
+                padding: 12px 14px;
+            }
+
+            .btn-ai-search {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 18px;
+            }
+
+            .quick-filters {
+                gap: 7px;
+            }
+
+            .chip-btn {
+                font-size: 0.76rem;
+                padding: 7px 11px;
+            }
+
+            .criterio-banner {
+                padding: 12px 14px;
+                font-size: 0.84rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .selection-toolbar {
+                padding: 12px 14px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .selection-toolbar-right {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                gap: 10px;
+            }
+
+            .composer-box,
+            .whatsapp-preview-box,
+            .survey-panel {
+                padding: 18px 16px;
+                border-radius: 14px;
+            }
+
+            .var-pill {
+                padding: 6px 10px;
+                font-size: 0.78rem;
+            }
+
+            .report-cta-banner {
+                padding: 18px 16px;
+            }
+
+            .report-cta-banner button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .modal-card {
+                padding: 20px 16px;
+                width: 94%;
+                border-radius: 14px;
+            }
+
+            .modal-card table {
+                white-space: normal;
+            }
+
+            /* ==========================================================
+               TABLAS -> TARJETAS APILADAS NATIVAS EN MÓVIL (0 DESFASE)
+               ========================================================== */
+            .table-container {
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                overflow: visible;
+                border-radius: 0;
+            }
+
+            .responsive-table,
+            .responsive-table tbody {
+                display: block;
+                width: 100%;
+                white-space: normal;
+            }
+
+            .responsive-table thead {
+                display: none;
+            }
+
+            .responsive-table tbody tr {
+                display: block;
+                background: var(--white);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 10px 14px;
+                margin-bottom: 12px;
+                box-shadow: var(--shadow-xs);
+            }
+
+            .responsive-table tbody tr:hover {
+                background: var(--white);
+            }
+
+            .responsive-table tbody tr.empty-state-row {
+                padding: 22px 16px;
+                text-align: center;
+            }
+
+            .responsive-table tbody tr.empty-state-row td {
+                display: block;
+                border: none;
+                padding: 0;
+                text-align: center;
+            }
+
+            .responsive-table tbody tr.empty-state-row td::before {
+                display: none;
+            }
+
+            .responsive-table tbody tr.details-row {
+                display: none;
+                margin-top: -10px;
+                border-top-left-radius: 0;
+                border-top-right-radius: 0;
+                border-top: 1px dashed var(--border-strong);
+                background: var(--surface);
+                padding: 12px 14px;
+            }
+
+            .responsive-table tbody tr.details-row.is-open {
+                display: block;
+            }
+
+            .responsive-table tbody tr.details-row td {
+                display: block;
+                padding: 0 !important;
+                border: none;
+                background: transparent !important;
+                text-align: left;
+            }
+
+            .responsive-table tbody tr.details-row td::before {
+                display: none;
+            }
+
+            .responsive-table tbody td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding: 8px 0;
+                border-bottom: 1px solid var(--surface-alt);
+                font-size: 0.86rem;
+                text-align: right;
+                white-space: normal;
+                word-break: break-word;
+            }
+
+            .responsive-table tbody td:last-child {
+                border-bottom: none;
+                padding-bottom: 2px;
+            }
+
+            .responsive-table tbody td::before {
+                content: attr(data-label);
+                font-family: var(--font-heading);
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--text-muted);
+                text-align: left;
+                flex-shrink: 0;
+                max-width: 44%;
+            }
+
+            .responsive-table tbody td.cell-checkbox {
+                background: var(--surface);
+                margin: -10px -14px 6px -14px;
+                padding: 10px 14px;
+                border-radius: 13px 13px 0 0;
+                border-bottom: 1px solid var(--border);
+                justify-content: space-between;
+            }
+
+            .responsive-table tbody td.cell-checkbox::before {
+                color: var(--brand-navy);
+            }
+        }
+
+        @media (max-width: 380px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -1077,9 +1548,18 @@
     <!-- Barra Superior: Logo principal Temanyo + Cliente activo BentoBox -->
     <nav class="navbar">
         <div class="navbar-brand-group">
-            <a href="/" class="temanyo-logo-link" title="Ir a Temanyo">
-                <img src="/temanyo-assets/img/logo-temanyo.png" alt="Temanyo" class="temanyo-logo-img" width="162" height="42">
-            </a>
+            <div class="navbar-top-left" style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileSidebar()" aria-label="Abrir menú de módulos">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <a href="/" class="temanyo-logo-link" title="Ir a Temanyo">
+                    <img src="/temanyo-assets/img/logo-temanyo.png" alt="Temanyo" class="temanyo-logo-img" width="162" height="42">
+                </a>
+            </div>
 
             <div class="brand-divider" aria-hidden="true"></div>
 
@@ -1121,9 +1601,23 @@
         </div>
     </nav>
 
+    <!-- Barra rápida de módulos en móvil (acceso en 1 toque sin ocupar media pantalla) -->
+    <div class="mobile-tabs-bar" aria-label="Navegación rápida de módulos">
+        <button type="button" class="mobile-tab-btn active" id="mtab-compras" onclick="switchSection('compras')">Compras</button>
+        <button type="button" class="mobile-tab-btn" id="mtab-clientes" onclick="switchSection('clientes')">Clientes</button>
+        <button type="button" class="mobile-tab-btn" id="mtab-campanas" onclick="switchSection('campanas')">Reportes <span class="tab-ia-dot">IA</span></button>
+        <button type="button" class="mobile-tab-btn" id="mtab-reportes" onclick="switchSection('reportes')">Encuestas</button>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
     <div class="admin-layout">
-        <!-- Menú Lateral -->
-        <aside class="sidebar">
+        <!-- Menú Lateral (Drawer deslizable en móvil) -->
+        <aside class="sidebar" id="adminSidebar">
+            <div class="sidebar-mobile-header">
+                <img src="/temanyo-assets/img/logo-temanyo.png" alt="Temanyo" style="width: 120px; height: auto;">
+                <button type="button" class="sidebar-close-btn" onclick="closeMobileSidebar()" aria-label="Cerrar menú">✕</button>
+            </div>
             <div class="sidebar-title">Módulos</div>
 
             <button class="sidebar-btn active" id="btn-compras" onclick="switchSection('compras')">
@@ -1193,7 +1687,7 @@
                     <input type="text" id="searchInput" class="search-input" onkeyup="filterTable()" placeholder="Buscar por cliente, boleta o detalle de producto...">
                 </div>
                 <div class="table-container">
-                    <table>
+                    <table class="responsive-table">
                         <thead>
                             <tr>
                                 <th>Nombres</th>
@@ -1209,7 +1703,7 @@
                             </tr>
                         </thead>
                         <tbody id="table-body">
-                            <tr><td colspan="10" style="text-align: center; padding: 28px;">Cargando datos...</td></tr>
+                            <tr class="empty-state-row"><td colspan="10" style="text-align: center; padding: 28px;">Cargando datos...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1238,7 +1732,7 @@
                 </div>
 
                 <div class="table-container">
-                    <table>
+                    <table class="responsive-table">
                         <thead>
                             <tr>
                                 <th>DNI / CE</th>
@@ -1252,7 +1746,7 @@
                             </tr>
                         </thead>
                         <tbody id="clients-table-body">
-                            <tr><td colspan="8" style="text-align: center; padding: 28px;">Cargando clientes...</td></tr>
+                            <tr class="empty-state-row"><td colspan="8" style="text-align: center; padding: 28px;">Cargando clientes...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1352,7 +1846,7 @@
                         <span style="font-weight: 600; font-size: 0.92rem; color: var(--brand-navy);">Seleccionar Todos</span>
                     </label>
 
-                    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                    <div class="selection-toolbar-right" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
                         <span id="selectedCountBadge" style="color: var(--brand-indigo); font-weight: 700; font-size: 0.9rem;">
                             Destinatarios seleccionados: 0
                         </span>
@@ -1363,7 +1857,7 @@
                 </div>
 
                 <div class="table-container">
-                    <table>
+                    <table class="responsive-table">
                         <thead>
                             <tr>
                                 <th style="width: 45px; text-align: center;">✓</th>
@@ -1378,7 +1872,7 @@
                             </tr>
                         </thead>
                         <tbody id="campana-table-body">
-                            <tr><td colspan="9" style="text-align: center; padding: 28px;">Cargando clientes filtrados...</td></tr>
+                            <tr class="empty-state-row"><td colspan="9" style="text-align: center; padding: 28px;">Cargando clientes filtrados...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1488,15 +1982,36 @@
     <script>
         const manualOpenState = {};
 
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.toggle('is-open');
+            backdrop.classList.toggle('is-open');
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (sidebar) sidebar.classList.remove('is-open');
+            if (backdrop) backdrop.classList.remove('is-open');
+        }
+
         function switchSection(sectionId) {
             document.querySelectorAll('.sidebar-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.section-pane').forEach(pane => pane.style.display = 'none');
 
             const activeBtn = document.getElementById(`btn-${sectionId}`);
             if (activeBtn) activeBtn.classList.add('active');
 
+            const activeMTab = document.getElementById(`mtab-${sectionId}`);
+            if (activeMTab) activeMTab.classList.add('active');
+
             const activePane = document.getElementById(`section-${sectionId}`);
             if (activePane) activePane.style.display = 'block';
+
+            closeMobileSidebar();
         }
 
         async function loadData() {
@@ -1510,8 +2025,8 @@
                 const tbody = document.getElementById('table-body');
                 
                 if (data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 28px;">No hay registros todavía.</td></tr>';
-                    document.getElementById('clients-table-body').innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 28px;">No hay clientes registrados aún.</td></tr>';
+                    tbody.innerHTML = '<tr class="empty-state-row"><td colspan="10" style="text-align: center; padding: 28px;">No hay registros todavía.</td></tr>';
+                    document.getElementById('clients-table-body').innerHTML = '<tr class="empty-state-row"><td colspan="8" style="text-align: center; padding: 28px;">No hay clientes registrados aún.</td></tr>';
                     return;
                 }
 
@@ -1525,16 +2040,16 @@
                     tr.dataset.items = itemsStr.toLowerCase();
 
                     tr.innerHTML = `
-                        <td><strong>${row['Nombres'] || '-'}</strong></td>
-                        <td>${row['Apellidos'] || '-'}</td>
-                        <td>${row['Celular / WhatsApp'] || '-'}</td>
-                        <td>${row['Fecha de nacimiento'] || '-'}</td>
-                        <td><span class="badge badge--bento">${row['Identificador de comercio'] || '-'}</span></td>
-                        <td>${row['Fecha de emisión'] || '-'}</td>
-                        <td>${row['Código identificador de boleta'] || '-'}</td>
-                        <td><strong>${row['Total compra'] || '-'}</strong></td>
-                        <td><span class="badge badge--points">+${row['Puntos Ganados'] || 0} pts</span></td>
-                        <td><button onclick="toggleDetails(${index})" class="btn-detail" id="btn-detail-${index}">Ver</button></td>
+                        <td data-label="Nombres"><strong>${row['Nombres'] || '-'}</strong></td>
+                        <td data-label="Apellidos">${row['Apellidos'] || '-'}</td>
+                        <td data-label="Celular / WhatsApp">${row['Celular / WhatsApp'] || '-'}</td>
+                        <td data-label="Fecha Nac.">${row['Fecha de nacimiento'] || '-'}</td>
+                        <td data-label="Comercio"><span class="badge badge--bento">${row['Identificador de comercio'] || '-'}</span></td>
+                        <td data-label="Fecha Emisión">${row['Fecha de emisión'] || '-'}</td>
+                        <td data-label="Código Boleta">${row['Código identificador de boleta'] || '-'}</td>
+                        <td data-label="Total"><strong>${row['Total compra'] || '-'}</strong></td>
+                        <td data-label="Puntos"><span class="badge badge--points">+${row['Puntos Ganados'] || 0} pts</span></td>
+                        <td data-label="Detalle"><button onclick="toggleDetails(${index})" class="btn-detail" id="btn-detail-${index}">Ver</button></td>
                     `;
                     tbody.appendChild(tr);
 
@@ -1542,7 +2057,6 @@
                     trDetails.id = `details-${index}`;
                     trDetails.className = 'details-row';
                     trDetails.dataset.index = index;
-                    trDetails.style.display = 'none';
                     
                     let itemsHtml = itemsStr.split(',').map(item => `<li>• ${item.trim()}</li>`).join('');
                     
@@ -1615,7 +2129,7 @@
                 const clientsTbody = document.getElementById('clients-table-body');
                 if (clientsTbody) {
                     if (clientsList.length === 0) {
-                        clientsTbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 28px;">No hay clientes registrados aún.</td></tr>';
+                        clientsTbody.innerHTML = '<tr class="empty-state-row"><td colspan="8" style="text-align: center; padding: 28px;">No hay clientes registrados aún.</td></tr>';
                     } else {
                         clientsTbody.innerHTML = '';
                         clientsList.forEach(c => {
@@ -1630,14 +2144,14 @@
 
                             const trC = document.createElement('tr');
                             trC.innerHTML = `
-                                <td>${c.dni}</td>
-                                <td><strong>${c.nombre}</strong></td>
-                                <td>${c.celular}</td>
-                                <td><strong style="color: var(--brand-navy);">${c.compras} boleta(s)</strong></td>
-                                <td><span class="badge badge--points">${c.puntos} pts</span></td>
-                                <td><span class="badge badge--bento">${c.comercio}</span></td>
-                                <td>${primerItem}</td>
-                                <td>${badgeFidelizacion}</td>
+                                <td data-label="DNI / CE">${c.dni}</td>
+                                <td data-label="Cliente"><strong>${c.nombre}</strong></td>
+                                <td data-label="Celular / WhatsApp">${c.celular}</td>
+                                <td data-label="Total Compras"><strong style="color: var(--brand-navy);">${c.compras} boleta(s)</strong></td>
+                                <td data-label="Puntos Acumulados"><span class="badge badge--points">${c.puntos} pts</span></td>
+                                <td data-label="Comercio Habitual"><span class="badge badge--bento">${c.comercio}</span></td>
+                                <td data-label="Producto Más Pedido">${primerItem}</td>
+                                <td data-label="Fidelización">${badgeFidelizacion}</td>
                             `;
                             clientsTbody.appendChild(trC);
                         });
@@ -1687,7 +2201,7 @@
 
                         const itemDiv = document.createElement('div');
                         itemDiv.innerHTML = `
-                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px;">
+                            <div class="survey-row-header">
                                 <span style="color: var(--brand-navy); font-weight: 500;">${pregunta}</span>
                                 <span style="color: var(--brand-indigo); font-weight: 700;">${percent}% Satisfechos (${avg.toFixed(1)}/5)</span>
                             </div>
@@ -1709,7 +2223,7 @@
 
             } catch (error) {
                 console.error("Error cargando datos:", error);
-                document.getElementById('table-body').innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--danger); padding: 24px;">Error al cargar los datos</td></tr>';
+                document.getElementById('table-body').innerHTML = '<tr class="empty-state-row"><td colspan="10" style="text-align: center; color: var(--danger); padding: 24px;">Error al cargar los datos</td></tr>';
             }
         }
 
@@ -1718,15 +2232,9 @@
             const btn = document.getElementById(`btn-detail-${index}`);
             if (!row) return;
 
-            if (row.style.display === 'none') {
-                row.style.display = 'table-row';
-                manualOpenState[index] = true;
-                if (btn) btn.textContent = 'Ocultar';
-            } else {
-                row.style.display = 'none';
-                manualOpenState[index] = false;
-                if (btn) btn.textContent = 'Ver';
-            }
+            const isOpen = row.classList.toggle('is-open');
+            manualOpenState[index] = isOpen;
+            if (btn) btn.textContent = isOpen ? 'Ocultar' : 'Ver';
         }
 
         function filterTable() {
@@ -1745,7 +2253,7 @@
                     tr.style.display = "";
                     if (detailsRow) {
                         const isOpen = !!manualOpenState[index];
-                        detailsRow.style.display = isOpen ? "table-row" : "none";
+                        detailsRow.classList.toggle("is-open", isOpen);
                         if (btn) btn.textContent = isOpen ? "Ocultar" : "Ver";
                     }
                     return;
@@ -1757,18 +2265,14 @@
                 if (matchesMain || matchesDetail) {
                     tr.style.display = "";
                     if (detailsRow) {
-                        if (matchesDetail || manualOpenState[index]) {
-                            detailsRow.style.display = "table-row";
-                            if (btn) btn.textContent = "Ocultar";
-                        } else {
-                            detailsRow.style.display = "none";
-                            if (btn) btn.textContent = "Ver";
-                        }
+                        const shouldOpen = matchesDetail || !!manualOpenState[index];
+                        detailsRow.classList.toggle("is-open", shouldOpen);
+                        if (btn) btn.textContent = shouldOpen ? "Ocultar" : "Ver";
                     }
                 } else {
                     tr.style.display = "none";
                     if (detailsRow) {
-                        detailsRow.style.display = "none";
+                        detailsRow.classList.remove("is-open");
                     }
                 }
             });
@@ -1783,7 +2287,7 @@
         async function consultarServidorIA(payload) {
             const tbody = document.getElementById('campana-table-body');
             const btnIA = document.getElementById('btnConsultarIA');
-            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--brand-indigo); padding: 32px; font-weight: 500;">Analizando clientes con Temanyo IA...</td></tr>';
+            tbody.innerHTML = '<tr class="empty-state-row"><td colspan="9" style="text-align: center; color: var(--brand-indigo); padding: 32px; font-weight: 500;">Analizando clientes con Temanyo IA...</td></tr>';
             if (btnIA) {
                 btnIA.disabled = true;
                 btnIA.innerHTML = '<span>Consultando...</span>';
@@ -1803,7 +2307,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--danger); padding: 24px;">Error conectando con el servicio de IA.</td></tr>';
+                tbody.innerHTML = '<tr class="empty-state-row"><td colspan="9" style="text-align: center; color: var(--danger); padding: 24px;">Error conectando con el servicio de IA.</td></tr>';
             } finally {
                 if (btnIA) {
                     btnIA.disabled = false;
@@ -1839,7 +2343,7 @@
             if (countBadge) countBadge.textContent = `${listaCandidatosCampana.length} encontrados`;
 
             if (listaCandidatosCampana.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 28px; color: var(--text-muted);">No se encontraron clientes que coincidan con este criterio.</td></tr>';
+                tbody.innerHTML = '<tr class="empty-state-row"><td colspan="9" style="text-align: center; padding: 28px; color: var(--text-muted);">No se encontraron clientes que coincidan con este criterio.</td></tr>';
                 actualizarContadorSeleccionados();
                 return;
             }
@@ -1849,17 +2353,17 @@
                 const tr = document.createElement('tr');
                 const celClean = (c.celular || '').replace(/\D/g, '');
                 tr.innerHTML = `
-                    <td style="text-align: center;">
+                    <td class="cell-checkbox" data-label="Seleccionar" style="text-align: center;">
                         <input type="checkbox" class="custom-checkbox row-select-checkbox" data-index="${idx}" checked onchange="actualizarContadorSeleccionados()">
                     </td>
-                    <td><strong>${c.cliente}</strong></td>
-                    <td>${c.dni}</td>
-                    <td><a href="https://wa.me/${celClean}" target="_blank" style="color: #16A34A; text-decoration: none; font-weight: 600;">${c.celular}</a></td>
-                    <td><strong style="color: var(--success);">S/. ${Number(c.total_gastado).toFixed(2)}</strong></td>
-                    <td><span class="badge badge--points">${c.puntos} pts</span></td>
-                    <td>${c.total_compras} visita(s)</td>
-                    <td>${c.plato_favorito}</td>
-                    <td>${c.ultima_visita}</td>
+                    <td data-label="Cliente"><strong>${c.cliente}</strong></td>
+                    <td data-label="DNI / CE">${c.dni}</td>
+                    <td data-label="Celular / WhatsApp"><a href="https://wa.me/${celClean}" target="_blank" style="color: #16A34A; text-decoration: none; font-weight: 600;">${c.celular}</a></td>
+                    <td data-label="Total Consumo"><strong style="color: var(--success);">S/. ${Number(c.total_gastado).toFixed(2)}</strong></td>
+                    <td data-label="Puntos Acumulados"><span class="badge badge--points">${c.puntos} pts</span></td>
+                    <td data-label="Compras">${c.total_compras} visita(s)</td>
+                    <td data-label="Plato Favorito">${c.plato_favorito}</td>
+                    <td data-label="Última Visita">${c.ultima_visita}</td>
                 `;
                 tbody.appendChild(tr);
             });
