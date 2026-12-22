@@ -15,8 +15,8 @@ if not GEMINI_API_KEY or GEMINI_API_KEY == "tu_clave_de_gemini_api":
 
 genai.configure(api_key=GEMINI_API_KEY)
 
-# Configurar el modelo Vision
-model = genai.GenerativeModel('gemini-3.8-flash')
+# Configurar el modelo Vision ultrarrápido (~2-3s vs ~89s en 3.8-flash, evita 504 Gateway Timeout)
+model = genai.GenerativeModel('gemini-flash-lite-latest')
 
 # Carpetas
 CARPETA_BOLETAS = "boletas"
@@ -60,6 +60,8 @@ def inicializar_excel():
 def procesar_imagen_con_ia(ruta_imagen):
     try:
         img = Image.open(ruta_imagen)
+        # Reducir fotos enormes de celular para ahorrar RAM y acelerar el análisis
+        img.thumbnail((1600, 1600))
         
         prompt = """
         Analiza esta boleta de venta o recibo. 

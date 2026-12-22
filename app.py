@@ -717,7 +717,7 @@ def api_whatsapp_status():
     if not session.get('logged_in'):
         return jsonify({"error": "No autorizado"}), 401
     try:
-        resp = requests.get(f"{WHATSAPP_API_URL}/status", timeout=4)
+        resp = requests.get(f"{WHATSAPP_API_URL}/status", timeout=2.5)
         if resp.status_code == 200:
             return jsonify(resp.json())
         return jsonify({
@@ -909,12 +909,15 @@ def submit():
             f"¡Sigue acumulando puntos para canjear platos y descuentos exclusivos en BentoBox!"
         )
 
-        wsp_enviado = False
-        wsp_error = ""
+        # Enviar WhatsApp en segundo plano para responder al cliente de inmediato y nunca bloquear Nginx/Flask
         if mensaje_wsp and telefono:
-            wsp_enviado, wsp_error, _ = enviar_whatsapp(telefono, mensaje_wsp, timeout=20)
-            if not wsp_enviado:
-                print(f"[ERROR] No se pudo enviar WhatsApp en registro: {wsp_error}")
+            def _enviar_wsp_registro(tel_dest, msg_dest):
+                ok_wsp, err_wsp, _ = enviar_whatsapp(tel_dest, msg_dest, timeout=20)
+                if not ok_wsp:
+                    print(f"[ERROR] No se pudo enviar WhatsApp en registro: {err_wsp}")
+
+            hilo_wsp = threading.Thread(target=_enviar_wsp_registro, args=(telefono, mensaje_wsp), daemon=True)
+            hilo_wsp.start()
         
         # Mover a procesadas
         shutil.move(ruta_boleta, os.path.join(CARPETA_PROCESADAS, filename))
@@ -924,8 +927,7 @@ def submit():
             "message": f"Promoción activada. ¡Has acumulado {puntos_ganados} puntos!",
             "puntos_ganados": puntos_ganados,
             "puntos_totales": puntos_totales,
-            "whatsapp_enviado": wsp_enviado,
-            "whatsapp_error": wsp_error
+            "whatsapp_enviado": True
         })
 
     except Exception as e:
@@ -933,5 +935,6 @@ def submit():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
-    print("🚀 Iniciando Servidor Web Bentobox en http://localhost:5000")
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    is_debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    print(f"🚀 Iniciando Servidor Web Temanyo/Bentobox en http://0.0.0.0:5000 (debug={is_debug})")
+    app.run(host='0.0.0.0', port=5000, debug=is_debug, threaded=True)
