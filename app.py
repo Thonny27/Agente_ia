@@ -20,6 +20,43 @@ CLIENTES_EXCEL = "cumpleanos.xlsx"
 
 # Factor de conversión de puntos (1.0 = 1 punto por cada S/. 1.00)
 FACTOR_PUNTOS_POR_SOL = float(os.getenv("FACTOR_PUNTOS_POR_SOL", "1.0"))
+WHATSAPP_API_URL = os.getenv("WHATSAPP_API_URL", "http://127.0.0.1:3000").rstrip("/")
+
+def normalizar_numero_wsp(telefono):
+    num_wsp = "".join(c for c in str(telefono or "").strip() if c.isdigit() or c == "+")
+    if not num_wsp:
+        return ""
+    if not num_wsp.startswith("+"):
+        if len(num_wsp) == 9:
+            num_wsp = "+51" + num_wsp
+        else:
+            num_wsp = "+" + num_wsp
+    return num_wsp
+
+def enviar_whatsapp(telefono, mensaje, timeout=20):
+    num_wsp = normalizar_numero_wsp(telefono)
+    if not num_wsp:
+        return False, "Número de teléfono inválido", ""
+    try:
+        resp = requests.post(
+            f"{WHATSAPP_API_URL}/send",
+            json={"numero": num_wsp, "mensaje": mensaje},
+            timeout=timeout
+        )
+        try:
+            body = resp.json()
+        except Exception:
+            body = {}
+        if resp.status_code == 200 and body.get("success"):
+            return True, "", num_wsp
+        err_detail = body.get("error") or resp.text or f"HTTP {resp.status_code}"
+        return False, err_detail, num_wsp
+    except requests.exceptions.ConnectionError:
+        return False, "Servicio WhatsApp apagado (puerto 3000)", num_wsp
+    except requests.exceptions.Timeout:
+        return False, "Tiempo de espera agotado en WhatsApp", num_wsp
+    except Exception as e:
+        return False, str(e), num_wsp
 
 os.makedirs(CARPETA_BOLETAS, exist_ok=True)
 os.makedirs(CARPETA_PROCESADAS, exist_ok=True)
@@ -618,23 +655,7 @@ def ejecutar_campana_hilo(destinatarios, mensaje_template):
 
         campana_estado["mensaje_actual"] = f"Enviando a {primer_nombre} ({i+1}/{len(destinatarios)})..."
 
-        num_wsp = "".join(c for c in tel if c.isdigit() or c == "+")
-        if not num_wsp.startswith("+"):
-            if len(num_wsp) == 9:
-                num_wsp = "+51" + num_wsp
-            else:
-                num_wsp = "+" + num_wsp
-
-        enviado = False
-        error_msg = ""
-        try:
-            resp = requests.post("http://localhost:3000/send", json={"numero": num_wsp, "mensaje": texto}, timeout=10)
-            if resp.status_code == 200 and resp.json().get("success"):
-                enviado = True
-            else:
-                error_msg = resp.text
-        except Exception as e:
-            error_msg = str(e)
+        enviado, error_msg, num_wsp = enviar_whatsapp(tel, texto, timeout=20)
 
         if enviado:
             campana_estado["enviados"] += 1
@@ -648,8 +669,8 @@ def ejecutar_campana_hilo(destinatarios, mensaje_template):
             campana_estado["errores"] += 1
             campana_estado["detalles"].append({
                 "nombre": primer_nombre,
-                "telefono": num_wsp,
-                "estado": f"Error ❌ ({error_msg[:30]})",
+                "telefono": num_wsp or tel,
+                "estado": f"Error ❌ ({error_msg[:80]})",
                 "hora": datetime.now().strftime("%H:%M:%S")
             })
 
@@ -690,6 +711,38 @@ def api_campana_status():
     if not session.get('logged_in'):
         return jsonify({"error": "No autorizado"}), 401
     return jsonify(campana_estado)
+
+@app.route('/api/whatsapp_status', methods=['GET'])
+def api_whatsapp_status():
+    if not session.get('logged_in'):
+        return jsonify({"error": "No autorizado"}), 401
+    try:
+        resp = requests.get(f"{WHATSAPP_API_URL}/status", timeout=4)
+        if resp.status_code == 200:
+            return jsonify(resp.json())
+        return jsonify({
+            "online": True,
+            "ready": False,
+            "state": "error",
+            "qr": None,
+            "error": f"Respuesta inesperada de WhatsApp ({resp.status_code})"
+        })
+    except requests.exceptions.ConnectionError:
+        return jsonify({
+            "online": False,
+            "ready": False,
+            "state": "offline",
+            "qr": None,
+            "error": "El servicio de WhatsApp (puerto 3000) está apagado en el servidor."
+        })
+    except Exception as e:
+        return jsonify({
+            "online": False,
+            "ready": False,
+            "state": "error",
+            "qr": None,
+            "error": str(e)
+        })
 
 @app.route('/api/exportar')
 def exportar_boletas():
@@ -776,7 +829,7 @@ def submit():
         compras_previas = 0
         puntos_previos = 0
         if "DNI / CE" in df_boletas.columns:
-            dni_prev = df_boletas[df_boletas["DNI / CE"] == dni]
+            dni_prev = df_boletas[df_boletas["DNI / CE"].astype(str).str.strip() == str(dni).strip()]
             compras_previas = dni_prev.shape[0]
             if "Puntos Ganados" in dni_prev.columns:
                 puntos_previos = int(pd.to_numeric(dni_prev["Puntos Ganados"], errors='coerce').fillna(0).sum())
@@ -856,19 +909,12 @@ def submit():
             f"¡Sigue acumulando puntos para canjear platos y descuentos exclusivos en BentoBox!"
         )
 
+        wsp_enviado = False
+        wsp_error = ""
         if mensaje_wsp and telefono:
-            num_wsp = str(telefono).strip()
-            num_wsp = "".join(c for c in num_wsp if c.isdigit() or c == "+")
-            
-            if not num_wsp.startswith("+"):
-                if len(num_wsp) == 9:
-                    num_wsp = "+51" + num_wsp
-                else:
-                    num_wsp = "+" + num_wsp
-            try:
-                requests.post("http://localhost:3000/send", json={"numero": num_wsp, "mensaje": mensaje_wsp}, timeout=5)
-            except Exception as e:
-                print(f"[ERROR] No se pudo enviar WhatsApp: {e}")
+            wsp_enviado, wsp_error, _ = enviar_whatsapp(telefono, mensaje_wsp, timeout=20)
+            if not wsp_enviado:
+                print(f"[ERROR] No se pudo enviar WhatsApp en registro: {wsp_error}")
         
         # Mover a procesadas
         shutil.move(ruta_boleta, os.path.join(CARPETA_PROCESADAS, filename))
@@ -877,7 +923,9 @@ def submit():
             "success": True, 
             "message": f"Promoción activada. ¡Has acumulado {puntos_ganados} puntos!",
             "puntos_ganados": puntos_ganados,
-            "puntos_totales": puntos_totales
+            "puntos_totales": puntos_totales,
+            "whatsapp_enviado": wsp_enviado,
+            "whatsapp_error": wsp_error
         })
 
     except Exception as e:

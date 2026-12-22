@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <style>
         :root {
             /* Tokens oficiales Temanyo */
@@ -1098,6 +1099,98 @@
             overflow-wrap: anywhere;
         }
 
+        /* Barra de estado de conexión WhatsApp */
+        .wsp-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-xs);
+            font-size: 0.86rem;
+        }
+
+        .wsp-status-bar.state-ready {
+            border-left: 4px solid var(--success);
+            background: #F6FEF9;
+        }
+
+        .wsp-status-bar.state-qr {
+            border-left: 4px solid #D97706;
+            background: #FFFBEB;
+        }
+
+        .wsp-status-bar.state-offline {
+            border-left: 4px solid var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .wsp-status-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--brand-navy);
+            font-weight: 600;
+        }
+
+        .wsp-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .wsp-status-bar.state-ready .wsp-dot { background: var(--success); box-shadow: 0 0 0 3px rgba(15, 138, 95, 0.18); }
+        .wsp-status-bar.state-qr .wsp-dot { background: #D97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2); }
+        .wsp-status-bar.state-offline .wsp-dot { background: var(--danger); box-shadow: 0 0 0 3px rgba(200, 30, 58, 0.18); }
+
+        .wsp-status-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-wsp-qr {
+            background: var(--brand-navy);
+            color: var(--white);
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-wsp-refresh {
+            background: var(--white);
+            color: var(--brand-navy);
+            border: 1px solid var(--border-strong);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .qr-canvas-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin: 16px 0;
+            min-height: 260px;
+        }
+
         /* ==============================================================
            RESPONSIVE TABLET & MOBILE (100% adaptado sin desfase)
            ============================================================== */
@@ -1794,6 +1887,17 @@
 
             <!-- 4. VISTA REPORTES CON IA & CAMPAÑAS WHATSAPP -->
             <div id="section-campanas" class="section-pane" style="display: none;">
+                <div class="wsp-status-bar" id="wspStatusBar">
+                    <div class="wsp-status-left">
+                        <span class="wsp-dot"></span>
+                        <span id="wspStatusLabel">Verificando conexión de WhatsApp...</span>
+                    </div>
+                    <div class="wsp-status-actions">
+                        <button type="button" class="btn-wsp-qr" id="btnAbrirQrWsp" style="display: none;" onclick="abrirModalQrWhatsApp()">Escanear QR</button>
+                        <button type="button" class="btn-wsp-refresh" onclick="verificarEstadoWhatsApp()">Actualizar estado</button>
+                    </div>
+                </div>
+
                 <div class="ai-header-box">
                     <div class="ai-header-content">
                         <div class="ai-eyebrow">
@@ -1976,6 +2080,28 @@
                     Listo / Cerrar
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal QR de WhatsApp -->
+    <div class="modal-overlay" id="wspQrModal">
+        <div class="modal-card" style="max-width: 440px; text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 1.15rem;">Vincular WhatsApp</h3>
+                <span onclick="cerrarModalQrWhatsApp()" style="cursor: pointer; font-size: 1.2rem; color: var(--text-muted);">✖</span>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 0;">
+                Abre WhatsApp en tu celular → <strong>Dispositivos vinculados</strong> → <strong>Vincular un dispositivo</strong> y escanea este código:
+            </p>
+            <div class="qr-canvas-box" id="wspQrCanvasBox">
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Cargando código QR...</span>
+            </div>
+            <p id="wspQrModalStatus" style="font-size: 0.82rem; color: var(--brand-indigo); font-weight: 600; margin: 0 0 14px 0;">
+                Esperando escaneo...
+            </p>
+            <button type="button" onclick="cerrarModalQrWhatsApp()" style="background: var(--surface); color: var(--brand-navy); border: 1px solid var(--border-strong); padding: 9px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                Cerrar
+            </button>
         </div>
     </div>
 
@@ -2470,6 +2596,20 @@
             const confirmacion = confirm(`¿Estás seguro de enviar este mensaje de WhatsApp a ${seleccionados.length} cliente(s)?\nSe enviará secuencialmente con pausas anti-spam para proteger la cuenta.`);
             if (!confirmacion) return;
 
+            // Verificar estado de WhatsApp antes de lanzar
+            const wsp = await verificarEstadoWhatsApp();
+            if (wsp && !wsp.ready) {
+                if (wsp.state === 'qr' && wsp.qr) {
+                    alert('Tu sesión de WhatsApp está desconectada. Escanea el código QR para reconectarla antes de enviar.');
+                    abrirModalQrWhatsApp();
+                    return;
+                }
+                if (!wsp.online) {
+                    alert('El servicio de WhatsApp (puerto 3000) está apagado en el servidor. Inícialo primero con "pm2 restart whatsapp-server".');
+                    return;
+                }
+            }
+
             abrirModalCampana();
 
             try {
@@ -2643,7 +2783,94 @@
             }
         }
 
+        // ==========================================
+        // ESTADO DE WHATSAPP Y VINCULACIÓN QR EN VIVO
+        // ==========================================
+        let ultimoEstadoWsp = null;
+        let qrPollTimer = null;
+
+        async function verificarEstadoWhatsApp() {
+            const bar = document.getElementById('wspStatusBar');
+            const label = document.getElementById('wspStatusLabel');
+            const btnQr = document.getElementById('btnAbrirQrWsp');
+            if (!bar || !label) return null;
+
+            try {
+                const res = await fetch('/api/whatsapp_status');
+                if (!res.ok) return null;
+                const st = await res.json();
+                ultimoEstadoWsp = st;
+
+                bar.classList.remove('state-ready', 'state-qr', 'state-offline');
+                if (st.ready) {
+                    bar.classList.add('state-ready');
+                    label.textContent = `WhatsApp conectado y listo${st.number ? ' (+' + st.number + ')' : ''}`;
+                    if (btnQr) btnQr.style.display = 'none';
+                    const qrModal = document.getElementById('wspQrModal');
+                    if (qrModal && qrModal.style.display === 'flex') {
+                        document.getElementById('wspQrModalStatus').textContent = '✅ ¡WhatsApp conectado con éxito!';
+                        setTimeout(cerrarModalQrWhatsApp, 1500);
+                    }
+                } else if (st.online && st.state === 'qr' && st.qr) {
+                    bar.classList.add('state-qr');
+                    label.textContent = 'WhatsApp desconectado: se requiere escanear el código QR para enviar mensajes.';
+                    if (btnQr) btnQr.style.display = 'inline-block';
+                    renderizarQrEnModal(st.qr);
+                } else if (st.online) {
+                    bar.classList.add('state-qr');
+                    label.textContent = 'WhatsApp iniciando sesión... espera unos segundos y actualiza.';
+                    if (btnQr) btnQr.style.display = 'none';
+                } else {
+                    bar.classList.add('state-offline');
+                    label.textContent = st.error || 'Servicio WhatsApp apagado en el servidor (puerto 3000).';
+                    if (btnQr) btnQr.style.display = 'none';
+                }
+                return st;
+            } catch (e) {
+                bar.classList.remove('state-ready', 'state-qr');
+                bar.classList.add('state-offline');
+                label.textContent = 'No se pudo consultar el estado de WhatsApp.';
+                return null;
+            }
+        }
+
+        function renderizarQrEnModal(qrText) {
+            const box = document.getElementById('wspQrCanvasBox');
+            if (!box || !qrText) return;
+            if (window.QRCode && QRCode.toCanvas) {
+                box.innerHTML = '';
+                const canvas = document.createElement('canvas');
+                box.appendChild(canvas);
+                QRCode.toCanvas(canvas, qrText, { width: 240, margin: 1 }, function (err) {
+                    if (err) {
+                        box.innerHTML = '<span style="color: var(--danger);">Error dibujando QR.</span>';
+                    }
+                });
+            } else {
+                const url = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(qrText);
+                box.innerHTML = `<img src="${url}" alt="Código QR WhatsApp" width="240" height="240" style="border-radius: 8px;">`;
+            }
+        }
+
+        function abrirModalQrWhatsApp() {
+            const modal = document.getElementById('wspQrModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+            if (ultimoEstadoWsp && ultimoEstadoWsp.qr) {
+                renderizarQrEnModal(ultimoEstadoWsp.qr);
+            }
+            if (qrPollTimer) clearInterval(qrPollTimer);
+            qrPollTimer = setInterval(verificarEstadoWhatsApp, 3000);
+        }
+
+        function cerrarModalQrWhatsApp() {
+            if (qrPollTimer) clearInterval(qrPollTimer);
+            const modal = document.getElementById('wspQrModal');
+            if (modal) modal.style.display = 'none';
+        }
+
         cargarLogoCliente();
+        verificarEstadoWhatsApp();
         loadData();
         consultarServidorIA({ filtro_rapido: 'top_10_mes' });
     </script>

@@ -5,77 +5,162 @@ const qrcode = require('qrcode-terminal');
 const app = express();
 app.use(express.json());
 
-const port = 3000;
+const port = process.env.PORT || 3000;
+const host = '127.0.0.1';
+
+let wspReady = false;
+let wspState = 'initializing'; // initializing | qr | authenticated | ready | disconnected | auth_failure
+let currentQr = null;
+let connectedNumber = null;
+let lastError = null;
+let reconnecting = false;
 
 // Inicializa el cliente de WhatsApp usando autenticación local (guarda la sesión)
 const client = new Client({
     authStrategy: new LocalAuth(),
     puppeteer: {
-        headless: true, // Se ejecuta en segundo plano
+        headless: true,
         protocolTimeout: 0, // Evita Page.navigate timed out
         args: [
             '--no-sandbox',
-            '--disable-setuid-sandbox'
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage',
+            '--disable-accelerated-2d-canvas',
+            '--no-first-run',
+            '--disable-gpu'
         ]
     }
 });
 
-// Indicador de carga de WhatsApp
 client.on('loading_screen', (percent, message) => {
     console.log(`⏳ Cargando WhatsApp Web: ${percent}% (${message})`);
 });
 
-// Cuando genera el código QR, lo muestra en la terminal
 client.on('qr', (qr) => {
+    wspReady = false;
+    wspState = 'qr';
+    currentQr = qr;
+    connectedNumber = null;
+    lastError = null;
     console.log('\n======================================================');
     console.log('¡Escanea este código QR con tu WhatsApp para iniciar!');
     console.log('======================================================\n');
     qrcode.generate(qr, { small: true });
 });
 
-// Cuando la sesión esté lista
-client.on('ready', () => {
-    console.log('✅ Cliente de WhatsApp listo y conectado.');
-});
-
 client.on('authenticated', () => {
+    wspState = 'authenticated';
+    currentQr = null;
+    lastError = null;
     console.log('✅ Sesión autenticada correctamente.');
 });
 
-client.on('auth_failure', msg => {
+client.on('ready', () => {
+    wspReady = true;
+    wspState = 'ready';
+    currentQr = null;
+    lastError = null;
+    reconnecting = false;
+    try {
+        connectedNumber = client.info && client.info.wid ? client.info.wid.user : null;
+    } catch (_) {
+        connectedNumber = null;
+    }
+    console.log(`✅ Cliente de WhatsApp listo y conectado${connectedNumber ? ` (+${connectedNumber})` : ''}.`);
+});
+
+client.on('auth_failure', (msg) => {
+    wspReady = false;
+    wspState = 'auth_failure';
+    lastError = String(msg || 'Error de autenticación');
     console.error('❌ Error de autenticación:', msg);
 });
 
+client.on('disconnected', (reason) => {
+    wspReady = false;
+    wspState = 'disconnected';
+    connectedNumber = null;
+    lastError = `Sesión desconectada (${reason})`;
+    console.warn('⚠️ Cliente de WhatsApp desconectado:', reason);
+    if (!reconnecting) {
+        reconnecting = true;
+        setTimeout(() => {
+            console.log('🔄 Reintentando inicializar cliente de WhatsApp...');
+            wspState = 'initializing';
+            client.initialize().catch((err) => {
+                lastError = err.message;
+                console.error('❌ Error al reinicializar:', err.message);
+            }).finally(() => {
+                reconnecting = false;
+            });
+        }, 5000);
+    }
+});
+
 // Iniciamos el cliente de WhatsApp
-client.initialize();
+client.initialize().catch((err) => {
+    wspReady = false;
+    wspState = 'disconnected';
+    lastError = err.message || String(err);
+    console.error('❌ Error iniciando cliente de WhatsApp:', err);
+});
+
+// Endpoint de estado y QR en vivo para el panel administrativo
+app.get('/status', (req, res) => {
+    res.json({
+        online: true,
+        ready: wspReady,
+        state: wspState,
+        qr: wspReady ? null : currentQr,
+        number: connectedNumber,
+        error: lastError
+    });
+});
 
 // Endpoint para enviar mensaje
 app.post('/send', async (req, res) => {
     try {
         const { numero, mensaje } = req.body;
-        
+
         if (!numero || !mensaje) {
             return res.status(400).json({ error: 'Falta número o mensaje' });
         }
 
-        // whatsapp-web.js requiere el formato: [codigo de pais][numero]@c.us
-        // Limpiamos el número de cualquier caracter raro o el signo '+'
-        const numeroLimpio = numero.replace(/\D/g, ''); 
-        const chatId = `${numeroLimpio}@c.us`;
+        if (!wspReady) {
+            return res.status(503).json({
+                error: wspState === 'qr'
+                    ? 'WhatsApp desconectado: escanea el código QR desde el panel.'
+                    : 'WhatsApp aún se está conectando. Intenta en unos segundos.'
+            });
+        }
+
+        // Limpiamos el número y normalizamos móviles de Perú (9 dígitos -> 51 + 9 dígitos)
+        let numeroLimpio = String(numero).replace(/\D/g, '');
+        if (numeroLimpio.length === 9 && numeroLimpio.startsWith('9')) {
+            numeroLimpio = '51' + numeroLimpio;
+        }
+
+        let chatId = `${numeroLimpio}@c.us`;
+        try {
+            const numberDetails = await client.getNumberId(numeroLimpio);
+            if (numberDetails && numberDetails._serialized) {
+                chatId = numberDetails._serialized;
+            }
+        } catch (lookupErr) {
+            console.warn('[WARN] getNumberId fallback:', lookupErr.message);
+        }
 
         console.log(`[API] Enviando mensaje a ${chatId}...`);
-        
-        const response = await client.sendMessage(chatId, mensaje);
-        
-        // Simplemente devolvemos éxito para evitar problemas leyendo propiedades
-        res.json({ success: true, messageId: "Enviado con éxito" });
+        await client.sendMessage(chatId, mensaje);
+
+        res.json({ success: true, messageId: 'Enviado con éxito', chatId });
     } catch (error) {
         console.error('❌ Error enviando mensaje:', error);
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: error.message || 'Error interno enviando mensaje' });
     }
 });
 
-app.listen(port, () => {
-    console.log(`🚀 API Local de WhatsApp corriendo en http://localhost:${port}`);
+app.listen(port, host, () => {
+    console.log(`🚀 API Local de WhatsApp corriendo en http://${host}:${port}`);
     console.log('⏳ Esperando a que el cliente de WhatsApp inicie...');
 });
