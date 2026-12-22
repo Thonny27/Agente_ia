@@ -9,7 +9,11 @@ __pycache__/
 node_modules/
 .wwebjs_auth/
 .wwebjs_cache/
+baileys_auth/
 package-lock.json
+client_branding.json
+solicitudes_demo.xlsx
+landing_page/uploads/
 
 # Archivos de configuración sensibles
 .env

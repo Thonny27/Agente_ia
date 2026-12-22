@@ -1,5 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
-const { Client, LocalAuth } = require('whatsapp-web.js');
+const pino = require('pino');
 const qrcode = require('qrcode-terminal');
 
 const app = express();
@@ -7,118 +9,124 @@ app.use(express.json());
 
 const port = process.env.PORT || 3000;
 const host = '127.0.0.1';
+const AUTH_DIR = path.join(__dirname, 'baileys_auth');
 
+let sock = null;
 let wspReady = false;
-let wspState = 'initializing'; // initializing | qr | authenticated | ready | disconnected | auth_failure
+let wspState = 'initializing'; // initializing | qr | ready | disconnected
 let currentQr = null;
 let connectedNumber = null;
 let lastError = null;
-let reconnecting = false;
+let reconnectTimer = null;
 
-// Inicializa el cliente de WhatsApp usando autenticación local (guarda la sesión)
-const client = new Client({
-    authStrategy: new LocalAuth(),
-    puppeteer: {
-        headless: true,
-        protocolTimeout: 0, // Evita Page.navigate timed out
-        args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-accelerated-2d-canvas',
-            '--no-first-run',
-            '--no-default-browser-check',
-            '--disable-gpu',
-            '--disable-extensions',
-            '--disable-default-apps',
-            '--disable-background-networking',
-            '--disable-sync',
-            '--disable-translate',
-            '--metrics-recording-only',
-            '--mute-audio',
-            '--disable-component-extensions-with-background-pages',
-            '--js-flags=--max-old-space-size=256'
-        ]
-    }
-});
-
-client.on('loading_screen', (percent, message) => {
-    console.log(`⏳ Cargando WhatsApp Web: ${percent}% (${message})`);
-});
-
-client.on('qr', (qr) => {
-    wspReady = false;
-    wspState = 'qr';
-    currentQr = qr;
-    connectedNumber = null;
-    lastError = null;
-    console.log('\n======================================================');
-    console.log('¡Escanea este código QR con tu WhatsApp para iniciar!');
-    console.log('======================================================\n');
-    qrcode.generate(qr, { small: true });
-});
-
-client.on('authenticated', () => {
-    wspState = 'authenticated';
-    currentQr = null;
-    lastError = null;
-    console.log('✅ Sesión autenticada correctamente.');
-});
-
-client.on('ready', () => {
-    wspReady = true;
-    wspState = 'ready';
-    currentQr = null;
-    lastError = null;
-    reconnecting = false;
+async function iniciarBaileys() {
     try {
-        connectedNumber = client.info && client.info.wid ? client.info.wid.user : null;
-    } catch (_) {
-        connectedNumber = null;
-    }
-    console.log(`✅ Cliente de WhatsApp listo y conectado${connectedNumber ? ` (+${connectedNumber})` : ''}.`);
-});
+        const baileys = await import('@whiskeysockets/baileys');
+        const makeWASocket = baileys.makeWASocket || baileys.default;
+        const {
+            useMultiFileAuthState,
+            DisconnectReason,
+            fetchLatestBaileysVersion,
+            Browsers
+        } = baileys;
 
-client.on('auth_failure', (msg) => {
-    wspReady = false;
-    wspState = 'auth_failure';
-    lastError = String(msg || 'Error de autenticación');
-    console.error('❌ Error de autenticación:', msg);
-});
+        fs.mkdirSync(AUTH_DIR, { recursive: true });
+        const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
 
-client.on('disconnected', (reason) => {
-    wspReady = false;
-    wspState = 'disconnected';
-    connectedNumber = null;
-    lastError = `Sesión desconectada (${reason})`;
-    console.warn('⚠️ Cliente de WhatsApp desconectado:', reason);
-    if (!reconnecting) {
-        reconnecting = true;
-        setTimeout(() => {
-            console.log('🔄 Reintentando inicializar cliente de WhatsApp...');
-            wspState = 'initializing';
-            client.initialize().catch((err) => {
-                lastError = err.message;
-                console.error('❌ Error al reinicializar:', err.message);
-            }).finally(() => {
-                reconnecting = false;
-            });
+        let version;
+        try {
+            const latest = await fetchLatestBaileysVersion();
+            version = latest.version;
+        } catch (vErr) {
+            console.warn('[WARN] No se pudo consultar última versión WA, usando por defecto:', vErr.message);
+        }
+
+        wspReady = false;
+        wspState = 'initializing';
+        lastError = null;
+
+        sock = makeWASocket({
+            auth: state,
+            version,
+            logger: pino({ level: 'silent' }),
+            browser: Browsers.ubuntu('Temanyo'),
+            markOnlineOnConnect: false,
+            syncFullHistory: false
+        });
+
+        sock.ev.on('creds.update', saveCreds);
+
+        sock.ev.on('connection.update', (update) => {
+            const { connection, lastDisconnect, qr } = update;
+
+            if (qr) {
+                wspReady = false;
+                wspState = 'qr';
+                currentQr = qr;
+                connectedNumber = null;
+                lastError = null;
+                console.log('\n======================================================');
+                console.log('¡Escanea este código QR con tu WhatsApp para vincular!');
+                console.log('======================================================\n');
+                qrcode.generate(qr, { small: true });
+            }
+
+            if (connection === 'open') {
+                wspReady = true;
+                wspState = 'ready';
+                currentQr = null;
+                lastError = null;
+                try {
+                    const rawId = sock.user && sock.user.id ? sock.user.id : '';
+                    connectedNumber = rawId.split(':')[0].split('@')[0] || null;
+                } catch (_) {
+                    connectedNumber = null;
+                }
+                console.log(`✅ WhatsApp (Baileys) listo y conectado${connectedNumber ? ` (+${connectedNumber})` : ''}. Sin Chrome.`);
+            }
+
+            if (connection === 'close') {
+                wspReady = false;
+                connectedNumber = null;
+                const statusCode = lastDisconnect?.error?.output?.statusCode;
+                const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+
+                if (isLoggedOut) {
+                    wspState = 'disconnected';
+                    lastError = 'Sesión cerrada desde el teléfono (LOGOUT). Limpiando credenciales...';
+                    console.warn('⚠️ Sesión cerrada (LOGOUT). Borrando baileys_auth para generar nuevo QR...');
+                    try {
+                        fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+                    } catch (_) {}
+                } else {
+                    wspState = 'disconnected';
+                    lastError = `Conexión interrumpida (código ${statusCode || 'desconocido'}). Reconectando...`;
+                    console.warn(`⚠️ Conexión cerrada (código ${statusCode}). Reintentando en 4s...`);
+                }
+
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                reconnectTimer = setTimeout(() => {
+                    iniciarBaileys();
+                }, 4000);
+            }
+        });
+    } catch (err) {
+        wspReady = false;
+        wspState = 'disconnected';
+        lastError = err.message || String(err);
+        console.error('❌ Error iniciando Baileys:', err);
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => {
+            iniciarBaileys();
         }, 5000);
     }
-});
+}
 
-// Iniciamos el cliente de WhatsApp
-client.initialize().catch((err) => {
-    wspReady = false;
-    wspState = 'disconnected';
-    lastError = err.message || String(err);
-    console.error('❌ Error iniciando cliente de WhatsApp:', err);
-});
-
-// Endpoint de estado y QR en vivo para el panel administrativo
+// Endpoint interno de estado (útil para diagnósticos del servidor)
 app.get('/status', (req, res) => {
     res.json({
         online: true,
+        engine: 'baileys',
         ready: wspReady,
         state: wspState,
         qr: wspReady ? null : currentQr,
@@ -136,11 +144,11 @@ app.post('/send', async (req, res) => {
             return res.status(400).json({ error: 'Falta número o mensaje' });
         }
 
-        if (!wspReady) {
+        if (!wspReady || !sock) {
             return res.status(503).json({
                 error: wspState === 'qr'
-                    ? 'WhatsApp desconectado: escanea el código QR desde el panel.'
-                    : 'WhatsApp aún se está conectando. Intenta en unos segundos.'
+                    ? 'WhatsApp pendiente de vincular en el servidor.'
+                    : 'WhatsApp reconectando. Intenta nuevamente en unos segundos.'
             });
         }
 
@@ -150,20 +158,24 @@ app.post('/send', async (req, res) => {
             numeroLimpio = '51' + numeroLimpio;
         }
 
-        let chatId = `${numeroLimpio}@c.us`;
+        let jid = `${numeroLimpio}@s.whatsapp.net`;
         try {
-            const numberDetails = await client.getNumberId(numeroLimpio);
-            if (numberDetails && numberDetails._serialized) {
-                chatId = numberDetails._serialized;
+            const [result] = await sock.onWhatsApp(numeroLimpio);
+            if (result && result.exists && result.jid) {
+                jid = result.jid;
             }
         } catch (lookupErr) {
-            console.warn('[WARN] getNumberId fallback:', lookupErr.message);
+            console.warn('[WARN] onWhatsApp fallback:', lookupErr.message);
         }
 
-        console.log(`[API] Enviando mensaje a ${chatId}...`);
-        await client.sendMessage(chatId, mensaje);
+        console.log(`[API Baileys] Enviando mensaje a ${jid}...`);
+        const sent = await sock.sendMessage(jid, { text: String(mensaje) });
 
-        res.json({ success: true, messageId: 'Enviado con éxito', chatId });
+        res.json({
+            success: true,
+            messageId: sent?.key?.id || 'Enviado con éxito',
+            chatId: jid
+        });
     } catch (error) {
         console.error('❌ Error enviando mensaje:', error);
         res.status(500).json({ error: error.message || 'Error interno enviando mensaje' });
@@ -171,18 +183,17 @@ app.post('/send', async (req, res) => {
 });
 
 app.listen(port, host, () => {
-    console.log(`🚀 API Local de WhatsApp corriendo en http://${host}:${port}`);
-    console.log('⏳ Esperando a que el cliente de WhatsApp inicie...');
+    console.log(`🚀 API Local de WhatsApp (Baileys sin Chrome) corriendo en http://${host}:${port}`);
+    console.log('⏳ Iniciando conexión liviana con WhatsApp...');
+    iniciarBaileys();
 });
 
-// Cierre limpio para evitar procesos zombis de Chrome consumiendo 99% RAM/CPU al reiniciar PM2
-async function shutdown(signal) {
-    console.log(`🛑 Recibido ${signal}, cerrando navegador Chrome limpiamente...`);
+function shutdown(signal) {
+    console.log(`🛑 Recibido ${signal}, cerrando servidor WhatsApp...`);
+    if (reconnectTimer) clearTimeout(reconnectTimer);
     try {
-        await client.destroy();
-    } catch (e) {
-        console.error('Error cerrando cliente:', e.message);
-    }
+        if (sock && sock.ws) sock.ws.close();
+    } catch (_) {}
     process.exit(0);
 }
 process.on('SIGINT', () => shutdown('SIGINT'));
