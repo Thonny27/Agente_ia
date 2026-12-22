@@ -1894,7 +1894,7 @@
                     </div>
                     <div class="wsp-status-actions">
                         <button type="button" class="btn-wsp-qr" id="btnAbrirQrWsp" style="display: none;" onclick="abrirModalQrWhatsApp()">Escanear QR</button>
-                        <button type="button" class="btn-wsp-refresh" onclick="verificarEstadoWhatsApp()">Actualizar estado</button>
+                        <button type="button" class="btn-wsp-refresh" onclick="verificarEstadoWhatsApp(true)">Actualizar estado</button>
                     </div>
                 </div>
 
@@ -2789,14 +2789,20 @@
         let ultimoEstadoWsp = null;
         let qrPollTimer = null;
 
-        async function verificarEstadoWhatsApp() {
+        async function verificarEstadoWhatsApp(manualClick) {
             const bar = document.getElementById('wspStatusBar');
             const label = document.getElementById('wspStatusLabel');
             const btnQr = document.getElementById('btnAbrirQrWsp');
+            const btnRefresh = document.querySelector('.btn-wsp-refresh');
             if (!bar || !label) return null;
 
+            if (manualClick && btnRefresh) {
+                btnRefresh.disabled = true;
+                btnRefresh.textContent = 'Actualizando...';
+            }
+
             try {
-                const res = await fetch('/api/whatsapp_status');
+                const res = await fetch('/api/whatsapp_status?_=' + Date.now());
                 if (!res.ok) return null;
                 const st = await res.json();
                 ultimoEstadoWsp = st;
@@ -2813,12 +2819,20 @@
                     }
                 } else if (st.online && st.state === 'qr' && st.qr) {
                     bar.classList.add('state-qr');
-                    label.textContent = 'WhatsApp desconectado: se requiere escanear el código QR para enviar mensajes.';
+                    label.textContent = 'WhatsApp desconectado: escanea el código QR para vincular tu número.';
                     if (btnQr) btnQr.style.display = 'inline-block';
                     renderizarQrEnModal(st.qr);
+                } else if (st.online && st.error) {
+                    bar.classList.add('state-offline');
+                    label.textContent = `Error en WhatsApp (${st.state}): ${st.error}`;
+                    if (btnQr) btnQr.style.display = 'none';
+                } else if (st.online && st.state === 'authenticated') {
+                    bar.classList.add('state-qr');
+                    label.textContent = 'Sesión autenticada, cargando chats de WhatsApp...';
+                    if (btnQr) btnQr.style.display = 'none';
                 } else if (st.online) {
                     bar.classList.add('state-qr');
-                    label.textContent = 'WhatsApp iniciando sesión... espera unos segundos y actualiza.';
+                    label.textContent = `WhatsApp iniciando (${st.state || 'initializing'})... espera unos segundos y actualiza.`;
                     if (btnQr) btnQr.style.display = 'none';
                 } else {
                     bar.classList.add('state-offline');
@@ -2831,6 +2845,11 @@
                 bar.classList.add('state-offline');
                 label.textContent = 'No se pudo consultar el estado de WhatsApp.';
                 return null;
+            } finally {
+                if (manualClick && btnRefresh) {
+                    btnRefresh.disabled = false;
+                    btnRefresh.textContent = 'Actualizar estado';
+                }
             }
         }
 
