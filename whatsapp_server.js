@@ -174,3 +174,16 @@ app.listen(port, host, () => {
     console.log(`🚀 API Local de WhatsApp corriendo en http://${host}:${port}`);
     console.log('⏳ Esperando a que el cliente de WhatsApp inicie...');
 });
+
+// Cierre limpio para evitar procesos zombis de Chrome consumiendo 99% RAM/CPU al reiniciar PM2
+async function shutdown(signal) {
+    console.log(`🛑 Recibido ${signal}, cerrando navegador Chrome limpiamente...`);
+    try {
+        await client.destroy();
+    } catch (e) {
+        console.error('Error cerrando cliente:', e.message);
+    }
+    process.exit(0);
+}
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
